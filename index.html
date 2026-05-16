@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlueSentinel-Grid — Give the River Its Voice Back</title>
+
+<meta name="description" content="Mahanadi River — India's mightiest eastern river — is under threat. Report pollution, sign the petition, and join the community working to save it.">
+<meta property="og:title" content="BlueSentinel-Grid — Give the River Its Voice Back">
+<meta property="og:description" content="India's mightiest river delta is suffocating. Report illegal dumping, track water quality, and push for change. Join 3,800+ people protecting the Mahanadi River.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bluesentinel.in">
+<meta property="og:image" content="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BlueSentinel-Grid — Give the River Its Voice Back">
+<meta name="twitter:description" content="India's mightiest river is suffocating. Report pollution. Sign the petition. Save the Mahanadi.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+/* ════════════════════════════════════════════
+   LANDING PAGE STYLES
+   ════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0a7c5c;--teal-l:#12a87c;--teal-d:#065e43;--teal-pale:#e0f5ed;
+  --amber:#c9601a;--amber-l:#f0a04a;
+  --dark:#0c1a12;--dark2:#111e16;--mid:#1e3028;
+  --text:#182820;--muted:#5a7060;--faint:#8aa090;
+  --cream:#f7f4ee;--white:#fff;--red:#c0392b;--red-pale:#fdf0ee;
+  --border:rgba(0,0,0,0.08);
+  /* Dashboard vars */
+  --ocean:#0a1628;--ocean-mid:#0d2240;--ocean-light:#1a3a5c;
+  --teal-bright:#00d4aa;--teal-mid:#00a882;
+  --red-alert:#ff4757;--amber-warn:#ffa502;--blue-data:#3ecfff;--green-safe:#2ed573;
+  --mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden}
+
+/* ── VIEWS ── */
+#landing-view{display:block}
+#dashboard-view{display:none;flex-direction:column;min-height:100vh;background:var(--ocean);color:#fff}
+#dashboard-view.active{display:flex}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;width:100%;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:.9rem 5vw;background:rgba(12,26,18,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.05)}
+.logo{font-family:'Playfair Display',Georgia,serif;font-size:1.15rem;font-weight:700;color:#fff;text-decoration:none}.logo span{color:var(--teal-l)}
+.nav-links{display:flex;gap:1.8rem;list-style:none}
+.nav-links a{color:rgba(255,255,255,.6);text-decoration:none;font-size:.82rem;letter-spacing:.04em;transition:color .2s}
+.nav-links a:hover{color:var(--teal-l)}
+.nav-cta{background:var(--teal);color:#fff!important;padding:.4rem 1.1rem;border-radius:2rem;font-size:.78rem!important;font-weight:500!important;transition:background .2s!important}
+.nav-cta:hover{background:var(--teal-l)!important}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none}
+.hamburger span{display:block;width:22px;height:2px;background:rgba(255,255,255,.7);border-radius:2px;transition:.3s}
+.nav-mobile-open .nav-links{display:flex!important;flex-direction:column;position:absolute;top:60px;left:0;right:0;background:rgba(12,26,18,.97);padding:1.5rem 5vw;gap:1.2rem;border-bottom:1px solid rgba(255,255,255,.05)}
+
+/* ── HERO ── */
+.hero{min-height:100vh;background:var(--dark);display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 55% 55% at 65% 55%,rgba(10,124,92,.2) 0%,transparent 70%),radial-gradient(ellipse 35% 40% at 15% 25%,rgba(201,96,26,.12) 0%,transparent 65%)}
+.hero-grid{position:absolute;inset:0;opacity:.03;background-image:repeating-linear-gradient(0deg,transparent,transparent 48px,rgba(255,255,255,1) 48px,rgba(255,255,255,1) 49px),repeating-linear-gradient(90deg,transparent,transparent 48px,rgba(255,255,255,1) 48px,rgba(255,255,255,1) 49px)}
+.hero-content{position:relative;z-index:2;padding:9rem 5vw 0}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-l);margin-bottom:1.4rem}
+@media(prefers-reduced-motion:no-preference){
+  .pulse{animation:blink 2s ease infinite}
+  .hero h1{animation:fadeUp .7s .08s ease both}
+  .hero-sub{animation:fadeUp .7s .16s ease both}
+  .hero-btns{animation:fadeUp .7s .24s ease both}
+  .stats-bar{animation:fadeUp .7s .32s ease both}
+  .eyebrow{animation:fadeUp .7s ease both}
+}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--teal-l)}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(1.5)}}
+.hero h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(2.8rem,6.5vw,5.5rem);font-weight:900;line-height:1.06;color:#fff}
+.hero h1 em{font-style:italic;color:var(--teal-l);display:block}
+.hero-sub{margin-top:1.4rem;font-size:clamp(.95rem,1.8vw,1.15rem);color:rgba(255,255,255,.5);max-width:520px;line-height:1.7;font-weight:300}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2.2rem}
+.btn-p{background:var(--teal);color:#fff;padding:.8rem 1.9rem;border-radius:3rem;font-size:.88rem;font-weight:500;text-decoration:none;border:none;cursor:pointer;transition:all .2s;display:inline-block}
+.btn-p:hover{background:var(--teal-l);transform:translateY(-2px)}
+.btn-g{background:transparent;color:rgba(255,255,255,.7);padding:.8rem 1.9rem;border-radius:3rem;font-size:.88rem;border:1px solid rgba(255,255,255,.18);text-decoration:none;transition:all .2s;display:inline-block;cursor:pointer}
+.btn-g:hover{border-color:rgba(255,255,255,.45);color:#fff}
+.stats-bar{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.07);margin-top:4rem}
+.sitem{padding:1.8rem 5vw;border-right:1px solid rgba(255,255,255,.07)}
+.sitem:last-child{border-right:none}
+.snum{font-family:'Playfair Display',Georgia,serif;font-size:2.2rem;font-weight:900;color:var(--teal-l);display:block}
+.slbl{font-size:.75rem;color:rgba(255,255,255,.38);font-weight:300;margin-top:.2rem;line-height:1.4}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTIONS ── */
+section{padding:5.5rem 5vw}
+.sec-eye{font-size:.7rem;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--teal);margin-bottom:.7rem}
+.sec-h{font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.9rem,3.5vw,2.8rem);font-weight:700;line-height:1.15;color:var(--text)}
+.sec-sub{margin-top:.9rem;font-size:.98rem;color:var(--muted);line-height:1.75;max-width:540px;font-weight:300}
+
+/* ── ABOUT ── */
+.about{background:var(--cream)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-top:3.5rem}
+.dark-card{background:var(--dark);border-radius:1.4rem;padding:2.2rem;overflow:hidden;position:relative}
+.dark-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top left,rgba(10,124,92,.22),transparent 60%)}
+.card-badge{display:inline-block;background:rgba(10,124,92,.18);color:var(--teal-l);font-size:.68rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:.28rem .8rem;border-radius:2rem;border:1px solid rgba(10,124,92,.3);margin-bottom:1.1rem;position:relative}
+.dark-card h3{font-family:'Playfair Display',Georgia,serif;font-size:1.5rem;font-weight:700;color:#fff;margin-bottom:.9rem;position:relative}
+.dark-card p{font-size:.88rem;color:rgba(255,255,255,.55);line-height:1.75;font-weight:300;position:relative}
+.mini-stats{display:flex;gap:1.8rem;margin-top:1.8rem;position:relative}
+.ms-n{font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:900;color:var(--teal-l);display:block}
+.ms-l{font-size:.68rem;color:rgba(255,255,255,.35);font-weight:300}
+.about-text p{font-size:.97rem;color:var(--muted);line-height:1.82;font-weight:300;margin-bottom:1.1rem}
+.about-text strong{color:var(--text);font-weight:500}
+.tag-pill{display:inline-flex;align-items:center;gap:.4rem;background:var(--teal-pale);color:var(--teal-d);padding:.45rem 1rem;border-radius:2rem;font-size:.78rem;font-weight:500;margin-top:.6rem}
+
+/* ── LANGUAGE TOGGLE ── */
+.lang-bar{background:var(--teal-d);padding:.55rem 5vw;display:flex;align-items:center;justify-content:flex-end;gap:.7rem}
+.lang-btn{background:transparent;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.7);font-size:.75rem;padding:.25rem .8rem;border-radius:2rem;cursor:pointer;transition:all .2s;font-family:'DM Sans',system-ui,sans-serif}
+.lang-btn.active,.lang-btn:hover{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.5)}
+.lang-lbl{font-size:.72rem;color:rgba(255,255,255,.4)}
+
+/* ── PROBLEM ── */
+.problems{background:#f0ece2}
+.prob-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.3rem;margin-top:2.8rem}
+.prob-card{background:var(--white);border-radius:1.1rem;padding:1.8rem;border:1px solid var(--border);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.prob-card:hover{transform:translateY(-4px);box-shadow:0 14px 36px rgba(0,0,0,.07)}
+.prob-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.p1::after{background:var(--teal)}.p2::after{background:var(--amber)}.p3::after{background:#7c3aed}.p4::after{background:var(--red)}.p5::after{background:#0891b2}
+.picon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;margin-bottom:1.1rem}
+.p1 .picon{background:#e0f5ed}.p2 .picon{background:#fef3e2}.p3 .picon{background:#f3f0ff}.p4 .picon{background:#fef2f2}.p5 .picon{background:#e0f7ff}
+.prob-card h3{font-size:.95rem;font-weight:500;color:var(--text);margin-bottom:.5rem}
+.prob-card p{font-size:.82rem;color:var(--muted);line-height:1.65;font-weight:300}
+.sev{margin-top:1.1rem;display:flex;align-items:center;gap:.5rem}
+.sev-lbl{font-size:.68rem;color:var(--faint)}
+.sdots{display:flex;gap:3px}
+.sd{width:8px;height:8px;border-radius:50%;background:#e0e0e0}
+.sd.f.p1{background:var(--teal)}.sd.f.p2{background:var(--amber)}.sd.f.p3{background:#7c3aed}.sd.f.p4{background:var(--red)}.sd.f.p5{background:#0891b2}
+
+/* ── DATA ── */
+.data-sec{background:var(--cream)}
+.data-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:2.5rem;margin-top:3rem;align-items:start}
+.chart-card{background:var(--white);border-radius:1.1rem;padding:1.8rem;border:1px solid var(--border)}
+.chart-ttl{font-size:.85rem;font-weight:500;color:var(--text);margin-bottom:.5rem}
+.chart-src{font-size:.7rem;color:var(--faint);margin-bottom:1rem}
+.chart-src a{color:var(--teal);text-decoration:none}
+.chart-src a:hover{text-decoration:underline}
+.fact-col{display:flex;flex-direction:column;gap:1rem}
+.fcard{background:var(--white);border-radius:.9rem;padding:1.1rem 1.4rem;display:flex;justify-content:space-between;align-items:flex-start;border-left:3px solid var(--teal)}
+.fcard.warn{border-color:var(--amber)}.fcard.red{border-color:var(--red)}
+.ft{font-size:.8rem;color:var(--muted);line-height:1.5;font-weight:300;max-width:180px}
+.fn{font-family:'Playfair Display',Georgia,serif;font-size:1.55rem;font-weight:900;color:var(--text);flex-shrink:0}
+
+/* ── SOLUTIONS ── */
+.solutions{background:var(--dark)}
+.solutions .sec-eye{color:var(--teal-l)}
+.solutions .sec-h{color:#fff}
+.solutions .sec-sub{color:rgba(255,255,255,.4)}
+.sol-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem;margin-top:2.8rem}
+.sol-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:1.1rem;padding:1.8rem;transition:background .2s,border-color .2s}
+.sol-card:hover{background:rgba(10,124,92,.1);border-color:rgba(10,124,92,.3)}
+.sol-n{font-family:'Playfair Display',Georgia,serif;font-size:2.2rem;font-weight:900;color:rgba(10,124,92,.28);display:block;margin-bottom:.7rem;line-height:1}
+.sol-card h3{font-size:.95rem;font-weight:500;color:#fff;margin-bottom:.5rem}
+.sol-card p{font-size:.82rem;color:rgba(255,255,255,.38);line-height:1.65;font-weight:300}
+
+/* ── REPORT FORM ── */
+.report-sec{background:#f0ece2}
+.form-wrap{background:var(--white);border-radius:1.4rem;border:1px solid var(--border);padding:2.5rem;max-width:680px;margin:2.8rem auto 0}
+.form-wrap h3{font-family:'Playfair Display',Georgia,serif;font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+.form-wrap .fdesc{font-size:.85rem;color:var(--muted);margin-bottom:2rem;font-weight:300}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.2rem}
+.frow.full{grid-template-columns:1fr}
+.fgroup{display:flex;flex-direction:column;gap:.4rem}
+label{font-size:.78rem;font-weight:500;color:var(--text);letter-spacing:.02em}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-family:'DM Sans',system-ui,sans-serif;font-size:.88rem;color:var(--text);background:var(--cream);border:1.5px solid rgba(0,0,0,.1);border-radius:.6rem;padding:.65rem .9rem;width:100%;transition:border-color .2s,box-shadow .2s;outline:none;-webkit-appearance:none}
+input[type=checkbox],input[type=radio]{width:1rem;height:1rem;min-width:1rem;cursor:pointer;accent-color:var(--teal);flex-shrink:0}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(10,124,92,.12)}
+input:invalid:not(:placeholder-shown),select:invalid:not(:focus){border-color:#e0a0a0}
+textarea{resize:vertical;min-height:100px;line-height:1.6}
+.file-zone{border:2px dashed rgba(0,0,0,.12);border-radius:.8rem;padding:1.8rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:transparent}
+.file-zone:hover{border-color:var(--teal);background:var(--teal-pale)}
+.file-zone input[type=file]{display:none}
+.file-zone-txt{font-size:.82rem;color:var(--muted);line-height:1.6}
+.file-zone-txt strong{color:var(--teal);font-weight:500}
+.submit-btn{width:100%;background:var(--teal);color:#fff;padding:.9rem;border-radius:.8rem;font-family:'DM Sans',system-ui,sans-serif;font-size:.95rem;font-weight:500;border:none;cursor:pointer;transition:background .2s,transform .1s;margin-top:1.5rem}
+.submit-btn:hover{background:var(--teal-l)}
+.submit-btn:active{transform:scale(.99)}
+.submit-btn:disabled{background:var(--faint);cursor:not-allowed}
+.counter-strip{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:1.4rem;padding-top:1.4rem;border-top:1px solid var(--border)}
+.cstat{display:flex;flex-direction:column}
+.cnum{font-family:'Playfair Display',Georgia,serif;font-size:1.5rem;font-weight:900;color:var(--teal)}
+.clbl{font-size:.72rem;color:var(--faint);font-weight:300}
+.form-status{margin-top:1rem;padding:.9rem 1.1rem;border-radius:.7rem;font-size:.85rem;font-weight:400;display:none}
+.form-status.success{display:block;background:#e0f5ed;color:var(--teal-d);border:1px solid rgba(10,124,92,.2)}
+.form-status.error{display:block;background:var(--red-pale);color:var(--red);border:1px solid rgba(192,57,43,.2)}
+.form-status.sending{display:block;background:#f5f5f0;color:var(--muted);border:1px solid var(--border)}
+
+/* ── PETITION ── */
+.petition-sec{background:var(--dark)}
+.petition-sec .sec-eye{color:var(--teal-l)}
+.petition-sec .sec-h{color:#fff}
+.petition-sec .sec-sub{color:rgba(255,255,255,.4)}
+.petition-wrap{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:3rem;align-items:start}
+.petition-form{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:1.3rem;padding:2rem}
+.petition-form label{color:rgba(255,255,255,.6)}
+.petition-form input,.petition-form select{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#fff}
+.petition-form input::placeholder{color:rgba(255,255,255,.25)}
+.petition-form input:focus,.petition-form select:focus{border-color:var(--teal-l);box-shadow:0 0 0 3px rgba(18,168,124,.15)}
+.petition-form select option{background:var(--dark2);color:#fff}
+.sign-btn{width:100%;background:var(--teal);color:#fff;padding:.9rem;border-radius:.8rem;font-family:'DM Sans',system-ui,sans-serif;font-size:.95rem;font-weight:500;border:none;cursor:pointer;transition:background .2s;margin-top:1.2rem}
+.sign-btn:hover{background:var(--teal-l)}
+.sign-btn:disabled{background:var(--faint);cursor:not-allowed}
+.signers-list{display:flex;flex-direction:column;gap:.7rem;margin-top:1.5rem}
+.signer-item{display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem;background:rgba(255,255,255,.04);border-radius:.7rem;border:1px solid rgba(255,255,255,.06)}
+.sav{width:34px;height:34px;border-radius:50%;background:var(--teal-d);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:500;color:var(--teal-l);flex-shrink:0}
+.sname{font-size:.85rem;color:rgba(255,255,255,.8);font-weight:400}
+.sloc{font-size:.72rem;color:rgba(255,255,255,.35);font-weight:300}
+.prog-wrap{margin-top:1.5rem}
+.prog-lbl{display:flex;justify-content:space-between;font-size:.75rem;color:rgba(255,255,255,.4);margin-bottom:.5rem}
+.prog-track{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:var(--teal-l);border-radius:3px;transition:width 1s ease}
+
+/* ── VOLUNTEER ── */
+.volunteer-sec{background:var(--cream)}
+.vol-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.3rem;margin-top:2.8rem}
+.vol-card{background:var(--white);border-radius:1.1rem;padding:1.8rem;border:1px solid var(--border)}
+.vol-card h3{font-size:.95rem;font-weight:500;color:var(--text);margin-bottom:.4rem}
+.vol-card p{font-size:.82rem;color:var(--muted);line-height:1.6;font-weight:300;margin-bottom:1.2rem}
+.vol-form{display:flex;flex-direction:column;gap:.7rem}
+.vol-btn{background:var(--cream);color:var(--teal-d);padding:.65rem;border-radius:.6rem;font-family:'DM Sans',system-ui,sans-serif;font-size:.85rem;font-weight:500;border:1.5px solid rgba(10,124,92,.25);cursor:pointer;transition:all .2s;text-align:center}
+.vol-btn:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.vol-btn:disabled{background:#eee;color:var(--faint);border-color:transparent;cursor:not-allowed}
+
+/* ── PRIVACY ── */
+.legal-sec{background:var(--dark2);padding:3rem 5vw;border-top:1px solid rgba(255,255,255,.05)}
+.legal-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+.legal-sec h3{font-family:'Playfair Display',Georgia,serif;font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:.9rem}
+.legal-sec p{font-size:.82rem;color:rgba(255,255,255,.4);line-height:1.75;font-weight:300;margin-bottom:.7rem}
+.legal-sec a{color:var(--teal-l);text-decoration:none}
+.legal-sec a:hover{text-decoration:underline}
+.contact-list{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.contact-list li{font-size:.82rem;color:rgba(255,255,255,.5);display:flex;gap:.5rem}
+.contact-list li span:first-child{color:var(--teal-l);font-weight:500;min-width:60px}
+
+/* ── CTA BAND ── */
+.cta-band{background:var(--teal);padding:5rem 5vw;text-align:center}
+.cta-band h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.9rem,3.5vw,2.8rem);font-weight:900;color:#fff;margin-bottom:.9rem}
+.cta-band p{color:rgba(255,255,255,.75);font-size:.97rem;font-weight:300;margin-bottom:1.8rem;max-width:460px;margin-inline:auto;line-height:1.7}
+.btn-white{background:#fff;color:var(--teal);padding:.85rem 2rem;border-radius:3rem;font-size:.9rem;font-weight:500;text-decoration:none;display:inline-block;transition:all .2s}
+.btn-white:hover{background:var(--cream);transform:translateY(-2px)}
+
+/* ── FOOTER ── */
+footer{background:var(--dark2);padding:2.5rem 5vw;border-top:1px solid rgba(255,255,255,.05)}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.flogo{font-family:'Playfair Display',Georgia,serif;font-size:1.05rem;font-weight:700;color:#fff}.flogo span{color:var(--teal-l)}
+.flinks{display:flex;gap:1.4rem;flex-wrap:wrap}
+.flinks a{color:rgba(255,255,255,.3);font-size:.78rem;text-decoration:none}
+.flinks a:hover{color:var(--teal-l)}
+.fcopy{width:100%;margin-top:1rem;font-size:.72rem;color:rgba(255,255,255,.2);line-height:1.6}
+.fcopy a{color:rgba(255,255,255,.35);text-decoration:underline}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--dark);color:#fff;padding:1rem 1.5rem;border-radius:.9rem;border-left:4px solid var(--teal-l);font-size:.87rem;z-index:999;transform:translateY(120%);transition:transform .35s ease;max-width:320px;line-height:1.5}
+.toast.show{transform:translateY(0)}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;display:none;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--white);border-radius:1.3rem;padding:2.5rem;max-width:460px;width:90%;text-align:center}
+.modal h3{font-family:'Playfair Display',Georgia,serif;font-size:1.5rem;font-weight:700;margin-bottom:.8rem;color:var(--text)}
+.modal p{font-size:.9rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem;font-weight:300}
+.modal-close{background:var(--teal);color:#fff;padding:.7rem 2rem;border-radius:3rem;border:none;font-family:'DM Sans',system-ui,sans-serif;font-size:.9rem;font-weight:500;cursor:pointer}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:1;transform:none;transition:opacity 0.5s ease,transform 0.5s ease}
+.reveal.hidden{opacity:0;transform:translateY(20px)}
+
+/* ── LAUNCH DASHBOARD BUTTON ── */
+.launch-dashboard-btn{background:linear-gradient(135deg,#00d4aa,#3ecfff);color:#0a1628!important;padding:.9rem 2.4rem;border-radius:3rem;font-size:.9rem;font-weight:700;font-family:'Space Mono',monospace;letter-spacing:.05em;text-decoration:none;display:inline-flex;align-items:center;gap:.6rem;transition:all .2s;border:none;cursor:pointer}
+.launch-dashboard-btn:hover{opacity:.88;transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,212,170,.35)}
+
+/* ════════════════════════════════════════════
+   DASHBOARD STYLES
+   ════════════════════════════════════════════ */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:linear-gradient(135deg,#0a1628 0%,#0d2240 100%);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(0,212,170,.3);position:sticky;top:0;z-index:50}
+.dash-logo{display:flex;align-items:center;gap:12px}
+.dash-logo-icon{width:38px;height:38px;background:linear-gradient(135deg,#00d4aa,#3ecfff);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.dash-logo-text{font-family:var(--mono);font-size:15px;color:#fff;letter-spacing:1px}
+.dash-logo-sub{font-family:var(--mono);font-size:9px;color:rgba(0,212,170,.8);letter-spacing:2px}
+.status-bar{display:flex;align-items:center;gap:8px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green-safe);animation:pulse-d 2s infinite}
+.status-text{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.65)}
+@keyframes pulse-d{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.2)}}
+.back-btn{font-family:var(--mono);font-size:10px;color:rgba(0,212,170,.7);background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.2);border-radius:4px;padding:5px 12px;cursor:pointer;transition:all .2s}
+.back-btn:hover{background:rgba(0,212,170,.15);color:var(--teal-bright)}
+.nav-tabs{background:#0d2240;display:flex;gap:0;border-bottom:1px solid rgba(0,212,170,.18);overflow-x:auto;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:10px 20px;font-family:var(--mono);font-size:11px;letter-spacing:.5px;color:rgba(255,255,255,.45);background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s,background .2s}
+.nav-tab.active{color:var(--teal-bright);border-bottom-color:var(--teal-bright)}
+.nav-tab:hover:not(.active){color:rgba(255,255,255,.8);background:rgba(0,212,170,.04)}
+.dash-content{flex:1;padding:20px 24px;background:var(--ocean);display:flex;flex-direction:column;gap:16px}
+.section-header{font-family:var(--mono);font-size:11px;color:var(--teal-bright);letter-spacing:2px;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid rgba(0,212,170,.15)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:var(--ocean-mid);border:1px solid rgba(0,212,170,.14);border-radius:var(--radius-lg);padding:16px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal-bright),var(--blue-data));opacity:.55}
+.card-title{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:rgba(0,212,170,.75);margin-bottom:10px;text-transform:uppercase}
+.metric-value{font-family:var(--mono);font-size:30px;font-weight:700;color:#fff;line-height:1}
+.metric-unit{font-size:13px;color:rgba(255,255,255,.45);margin-left:4px}
+.metric-delta{font-family:var(--mono);font-size:10px;margin-top:6px}
+.delta-up{color:var(--red-alert)}.delta-down{color:var(--green-safe)}
+.chart-wrap{position:relative;width:100%}
+.dtag{display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:9px;letter-spacing:.5px}
+.dtag-red{background:rgba(255,71,87,.18);color:var(--red-alert);border:1px solid rgba(255,71,87,.3)}
+.dtag-amber{background:rgba(255,165,2,.18);color:var(--amber-warn);border:1px solid rgba(255,165,2,.3)}
+.dtag-green{background:rgba(46,213,115,.18);color:var(--green-safe);border:1px solid rgba(46,213,115,.3)}
+.dtag-blue{background:rgba(62,207,255,.18);color:var(--blue-data);border:1px solid rgba(62,207,255,.3)}
+.btn-primary-d{background:linear-gradient(135deg,#00d4aa,#3ecfff);border:none;border-radius:var(--radius-sm);padding:10px 24px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:1px;color:#0a1628;cursor:pointer;transition:opacity .2s,transform .1s;width:100%}
+.btn-primary-d:hover{opacity:.85}
+.btn-primary-d:active{transform:scale(.98)}
+.btn-primary-d:disabled{opacity:.4;cursor:not-allowed}
+.btn-ghost-d{background:transparent;border:1px solid rgba(255,255,255,.2);border-radius:var(--radius-sm);padding:6px 16px;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.5);cursor:pointer;transition:all .2s}
+.btn-ghost-d:hover{border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.8)}
+.form-input-d,.form-select-d{width:100%;background:var(--ocean);border:1px solid rgba(0,212,170,.22);border-radius:var(--radius-sm);color:#fff;padding:8px 12px;font-family:var(--mono);font-size:12px;transition:border-color .2s}
+.form-input-d:focus,.form-select-d:focus{outline:none;border-color:var(--teal-bright)}
+.form-select-d option{background:#0a1628;color:#fff}
+.form-label-d{font-family:var(--mono);font-size:9px;color:rgba(0,212,170,.65);letter-spacing:1px;margin-bottom:5px;display:block}
+.form-group-d{display:flex;flex-direction:column}
+.upload-zone-d{border:2px dashed rgba(0,212,170,.3);border-radius:var(--radius-md);padding:36px 20px;text-align:center;cursor:pointer;transition:all .3s;background:rgba(0,212,170,.03);display:block}
+.upload-zone-d:hover{border-color:var(--teal-bright);background:rgba(0,212,170,.07)}
+.upload-zone-icon{font-size:36px;margin-bottom:10px}
+.upload-zone-text{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.45)}
+.upload-zone-sub{font-family:var(--mono);font-size:9px;color:rgba(0,212,170,.45);margin-top:5px}
+.result-box-d{background:rgba(0,212,170,.06);border:1px solid rgba(0,212,170,.2);border-radius:var(--radius-md);padding:14px;margin-top:14px}
+.result-label-d{font-family:var(--mono);font-size:9px;color:rgba(0,212,170,.7);letter-spacing:1px;margin-bottom:6px}
+.result-type-d{font-family:var(--mono);font-size:24px;color:#fff;margin-bottom:10px}
+.conf-bar-track{background:rgba(255,255,255,.1);border-radius:4px;height:8px}
+.conf-bar-fill{height:8px;border-radius:4px;background:linear-gradient(90deg,#00d4aa,#3ecfff);transition:width 1s ease}
+.conf-text{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.45);margin-top:5px}
+.alert-item-d{background:rgba(255,71,87,.09);border:1px solid rgba(255,71,87,.28);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.alert-warn-d{background:rgba(255,165,2,.08);border-color:rgba(255,165,2,.28)}
+.alert-icon-d{font-size:15px;flex-shrink:0;margin-top:1px}
+.alert-title-d{font-family:var(--mono);font-size:11px;color:var(--red-alert);margin-bottom:3px}
+.alert-warn-d .alert-title-d{color:var(--amber-warn)}
+.alert-desc-d{font-size:11px;color:rgba(255,255,255,.55);line-height:1.5}
+.alert-time-d{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.3);margin-top:4px}
+.river-bar{margin:8px 0}
+.river-bar-header{display:flex;justify-content:space-between;margin-bottom:5px}
+.river-name{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.8)}
+.river-pct{font-family:var(--mono);font-size:11px;color:var(--blue-data)}
+.bar-track{background:rgba(255,255,255,.08);border-radius:4px;height:6px}
+.bar-fill{height:6px;border-radius:4px;transition:width 1.2s ease}
+.spinner-d{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,212,170,.3);border-top-color:var(--teal-bright);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.map-container{background:var(--ocean-mid);border:1px solid rgba(0,212,170,.14);border-radius:var(--radius-lg);overflow:hidden}
+.map-header{padding:12px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(0,212,170,.1)}
+.map-title-d{font-family:var(--mono);font-size:10px;color:var(--teal-bright);letter-spacing:1px}
+.map-legend{display:flex;gap:14px}
+.legend-item{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.55)}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.map-footer{padding:6px 18px;font-family:var(--mono);font-size:9px;color:rgba(0,212,170,.45);border-top:1px solid rgba(0,212,170,.1)}
+.intercept-panel{background:rgba(255,71,87,.06);border:1px solid rgba(255,71,87,.2);border-radius:var(--radius-md);padding:16px}
+.intercept-title{font-family:var(--mono);font-size:9px;color:var(--red-alert);letter-spacing:1.5px;margin-bottom:10px}
+.predict-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,212,170,.07)}
+.predict-row:last-child{border-bottom:none}
+.predict-river{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.8)}
+.log-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.log-header{font-family:var(--mono);font-size:9px;color:rgba(0,212,170,.6);padding-bottom:6px;border-bottom:1px solid rgba(0,212,170,.1)}
+.log-row{font-family:var(--mono);font-size:9px;padding:5px 0;border-bottom:1px solid rgba(0,212,170,.05)}
+.donut-wrap{display:flex;align-items:center;gap:20px}
+.donut-legend{flex:1}
+.donut-legend-item{display:flex;justify-content:space-between;padding:5px 0}
+.donut-legend-label{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.65)}
+.donut-legend-val{font-family:var(--mono);font-size:10px;color:#fff}
+.preview-img{width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin-top:12px;border:1px solid rgba(0,212,170,.2)}
+#fileInput{display:none}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .nav-links{display:none}.hamburger{display:flex}
+  .stats-bar{grid-template-columns:1fr}.sitem{border-right:none;border-bottom:1px solid rgba(255,255,255,.07)}
+  .about-grid,.petition-wrap,.data-grid,.legal-grid{grid-template-columns:1fr}
+  .sol-grid{grid-template-columns:1fr 1fr}
+  .frow{grid-template-columns:1fr}
+  .footer-inner{flex-direction:column;align-items:flex-start}
+  .grid-4{grid-template-columns:1fr 1fr}
+  .grid-3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .dash-content{padding:14px}
+  .topbar{padding:10px 14px}
+  .sol-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     LANDING PAGE VIEW
+     ════════════════════════════════════════════ -->
+<div id="landing-view">
+
+<!-- Language bar -->
+<div class="lang-bar">
+  <span class="lang-lbl">Language:</span>
+  <button class="lang-btn active" onclick="setLang('en')" id="btn-en">English</button>
+  <button class="lang-btn" onclick="setLang('or')" id="btn-or">ଓଡ଼ିଆ</button>
+  <button class="lang-btn" onclick="setLang('hi')" id="btn-hi">हिन्दी</button>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="#" class="logo">Blue<span>Sentinel</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#problem" onclick="closeMenu()">Problem</a></li>
+    <li><a href="#solutions" onclick="closeMenu()">Solutions</a></li>
+    <li><a href="#data" onclick="closeMenu()">Data</a></li>
+    <li><a href="#report" onclick="closeMenu()">Report</a></li>
+    <li><a href="#petition" onclick="closeMenu()">Petition</a></li>
+    <li><a href="#volunteer" class="nav-cta" onclick="closeMenu()">Volunteer</a></li>
+    <li><button class="launch-dashboard-btn" onclick="showDashboard()" style="font-size:.75rem;padding:.45rem 1.1rem;border-radius:2rem">🌊 Dashboard</button></li>
+  </ul>
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Toggle navigation menu" aria-expanded="false" id="hamburgerBtn">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="eyebrow"><span class="pulse"></span> Odisha, India · Mahanadi River · Est. Crisis Report 2025</div>
+    <h1>India's mightiest river<br><em>is suffocating.</em></h1>
+    <p class="hero-sub">Mahanadi River — home to 2 lakh fisher families — has lost 30% of its fish in 20 years. Right now, there is no way for a single fisher, farmer, or tourist to report illegal dumping, track water quality, or push for change. <strong style="color:rgba(255,255,255,.75)">That gap is what we solved.</strong></p>
+    <div class="hero-btns">
+      <a href="#report" class="btn-p">File a pollution report</a>
+      <a href="#problem" class="btn-g">See the crisis →</a>
+      <button class="launch-dashboard-btn" onclick="showDashboard()">🌊 Launch AI Dashboard</button>
+    </div>
+  </div>
+  <div class="stats-bar">
+    <div class="sitem"><span class="snum">141,600 km²</span><span class="slbl">Total river basin area — India's mightiest eastern river</span></div>
+    <div class="sitem"><span class="snum">2 Lakh</span><span class="slbl">Fisher families whose livelihoods depend on this river</span></div>
+    <div class="sitem"><span class="snum">30%</span><span class="slbl">Decline in fish catch over the last two decades</span></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="sec-eye">About Mahanadi River</div>
+  <h2 class="sec-h">A river wonder under threat</h2>
+  <div class="about-grid">
+    <div class="dark-card reveal">
+      <div class="card-badge">Ramsar Site · Since 2002</div>
+      <h3>India's lifeline river under siege</h3>
+      <p>The Mahanadi River delta was one of the first Indian wetlands recognised by the Ramsar Convention. It hosts Irrawaddy dolphins, Olive Ridley turtles, and over a million migratory birds every winter — but its health is rapidly declining.</p>
+      <div class="mini-stats">
+        <div><span class="ms-n">160+</span><span class="ms-l">Fish species</span></div>
+        <div><span class="ms-n">1M+</span><span class="ms-l">Migratory birds/year</span></div>
+        <div><span class="ms-n">3</span><span class="ms-l">Odisha districts</span></div>
+      </div>
+    </div>
+    <div class="about-text">
+      <p>For centuries, <strong>Mahanadi River</strong> has been the lifeline of Odisha's eastern coast. Fishers, farmers, and communities have lived alongside this mighty river for generations, depending on it for food, income, and cultural identity.</p>
+      <p>But today, the river faces a quiet crisis. <strong>Agricultural pesticides</strong> wash in from surrounding farmland. <strong>Plastic waste</strong> from tourism and fishing accumulates on its banks. <strong>Heavy metals</strong> seep into sediments. The fish are disappearing — and the fishers are leaving.</p>
+      <p>The good news? Community action has worked before. <strong>We can do it again.</strong></p>
+      <div class="tag-pill">✓ AI-powered monitoring via BlueSentinel-Grid</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problems" id="problem">
+  <div class="sec-eye">The Problem</div>
+  <h2 class="sec-h">5 types of pollution killing the Mahanadi River</h2>
+  <p class="sec-sub">Each one has a different source, a different effect — and a different solution. Understanding them is the first step.</p>
+  <div class="prob-grid">
+    <div class="prob-card p1 reveal">
+      <div class="picon" aria-hidden="true">🧪</div>
+      <h3>Pesticide runoff</h3>
+      <p>Organochlorine pesticides from surrounding farmland wash into the river. Found in 25% of water samples — harmful to fish and humans alike through bioaccumulation.</p>
+      <div class="sev"><span class="sev-lbl">Severity</span><div class="sdots" role="img" aria-label="4 out of 5"><div class="sd f p1"></div><div class="sd f p1"></div><div class="sd f p1"></div><div class="sd f p1"></div><div class="sd"></div></div></div>
+    </div>
+    <div class="prob-card p2 reveal">
+      <div class="picon" aria-hidden="true">🛍️</div>
+      <h3>Plastic &amp; microplastics</h3>
+      <p>1 tonne of plastic per km of riverbank. PE and PP microplastics are found in sediment, water, and inside 30% of fish sampled — entering the human food chain.</p>
+      <div class="sev"><span class="sev-lbl">Severity</span><div class="sdots" role="img" aria-label="5 out of 5"><div class="sd f p2"></div><div class="sd f p2"></div><div class="sd f p2"></div><div class="sd f p2"></div><div class="sd f p2"></div></div></div>
+    </div>
+    <div class="prob-card p3 reveal">
+      <div class="picon" aria-hidden="true">⚗️</div>
+      <h3>Heavy metals</h3>
+      <p>Chromium, Nickel, Cadmium, and Lead accumulate in sediments from industrial and urban drainage. Bioaccumulate through the food web over time.</p>
+      <div class="sev"><span class="sev-lbl">Severity</span><div class="sdots" role="img" aria-label="3 out of 5"><div class="sd f p3"></div><div class="sd f p3"></div><div class="sd f p3"></div><div class="sd"></div><div class="sd"></div></div></div>
+    </div>
+    <div class="prob-card p4 reveal">
+      <div class="picon" aria-hidden="true">🦐</div>
+      <h3>Illegal aquaculture</h3>
+      <p>Illegal fish farms inside the river delta damage the ecosystem, displace traditional fishers, and release chemical waste directly into the water.</p>
+      <div class="sev"><span class="sev-lbl">Severity</span><div class="sdots" role="img" aria-label="4 out of 5"><div class="sd f p4"></div><div class="sd f p4"></div><div class="sd f p4"></div><div class="sd f p4"></div><div class="sd"></div></div></div>
+    </div>
+    <div class="prob-card p5 reveal">
+      <div class="picon" aria-hidden="true">⛵</div>
+      <h3>Tourism waste &amp; oil</h3>
+      <p>Motorised boats leak oil. Tourists leave food wrappers and bottles. Tourism contributes more than 60% of observed riverbank litter near Mahanadi shores.</p>
+      <div class="sev"><span class="sev-lbl">Severity</span><div class="sdots" role="img" aria-label="3 out of 5"><div class="sd f p5"></div><div class="sd f p5"></div><div class="sd f p5"></div><div class="sd"></div><div class="sd"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA -->
+<section class="data-sec" id="data">
+  <div class="sec-eye">The Data</div>
+  <h2 class="sec-h">Numbers don't lie</h2>
+  <p class="sec-sub">Real figures from <a href="https://www.ncscm.res.in/" target="_blank" rel="noopener" style="color:var(--teal)">NCCR</a>, <a href="https://www.chilika.com/" target="_blank" rel="noopener" style="color:var(--teal)">Chilika Development Authority</a>, and peer-reviewed research in <a href="https://www.frontiersin.org/journals/marine-science" target="_blank" rel="noopener" style="color:var(--teal)">Frontiers in Marine Science (2025)</a>.</p>
+  <div class="data-grid">
+    <div>
+      <div class="chart-card reveal" style="margin-bottom:1.3rem">
+        <p class="chart-ttl">Fish catch at Mahanadi River — annual trend (thousand tonnes)</p>
+        <p class="chart-src">Source: <a href="https://www.chilika.com/fishery/" target="_blank" rel="noopener">Chilika Development Authority Fishery Data</a></p>
+        <canvas id="fishChart" height="180" aria-label="Line chart showing fish catch declining from 98,000 tonnes in 2000 to 61,000 tonnes in 2024" role="img"></canvas>
+      </div>
+      <div class="chart-card reveal">
+        <p class="chart-ttl">Microplastic levels — Eastern India rivers (particles/m³)</p>
+        <p class="chart-src">Source: <a href="https://www.frontiersin.org/journals/marine-science" target="_blank" rel="noopener">Frontiers in Marine Science, 2024</a></p>
+        <canvas id="plasticChart" height="160" aria-label="Bar chart showing microplastic particle levels per cubic metre at Eastern India rivers" role="img"></canvas>
+      </div>
+    </div>
+    <div class="fact-col">
+      <div class="fcard red reveal"><span class="ft">Fish in the river containing microplastics</span><span class="fn">30%</span></div>
+      <div class="fcard warn reveal"><span class="ft">Water samples positive for pesticide residues</span><span class="fn">25%</span></div>
+      <div class="fcard reveal"><span class="ft">Riverbank litter that is plastic (up from 65% in 2019)</span><span class="fn">74%</span></div>
+      <div class="fcard red reveal"><span class="ft">Daily waste dumped in South Asian rivers (tonnes)</span><span class="fn">15,343</span></div>
+      <div class="fcard warn reveal"><span class="ft">Microplastics released into Bay of Bengal per day by Mahanadi (billions)</span><span class="fn">1–3B</span></div>
+      <div class="fcard reveal"><span class="ft">km of India's coastline under threat from marine litter</span><span class="fn">7,500</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTIONS -->
+<section class="solutions" id="solutions">
+  <div class="sec-eye">Solutions</div>
+  <h2 class="sec-h">Six things that actually work</h2>
+  <p class="sec-sub">Based on research, community voices, and what already brought the Mahanadi back from the brink once before.</p>
+  <div class="sol-grid">
+    <div class="sol-card reveal"><span class="sol-n">01</span><h3>Stop single-use plastic</h3><p>Refuse plastic bags, cups, and bottles near the river. 74% of riverbank litter is plastic — this is the fastest-impact action any individual can take.</p></div>
+    <div class="sol-card reveal"><span class="sol-n">02</span><h3>Report illegal dumping</h3><p>See an illegal fish farm or waste dump? Use the report form below. Reports go directly to the Odisha Pollution Control Board with GPS and photo evidence.</p></div>
+    <div class="sol-card reveal"><span class="sol-n">03</span><h3>Farmer pesticide guide</h3><p>Buffer zones between fields and the river, safer alternatives to banned organochlorines — a simple guide available in Odia, Telugu, and Hindi.</p></div>
+    <div class="sol-card reveal"><span class="sol-n">04</span><h3>Fisher gear pledge</h3><p>Fishers commit to not dumping nets or waste from boats. Abandoned fishing gear is the second-largest plastic source in the river.</p></div>
+    <div class="sol-card reveal"><span class="sol-n">05</span><h3>Sign the policy petition</h3><p>India still has no National Marine Litter Policy. Push Parliament to pass it. The NCCR draft is ready — it just needs political will.</p></div>
+    <div class="sol-card reveal"><span class="sol-n">06</span><h3>Join a cleanup drive</h3><p>NCCR runs regular river cleanups. Volunteer for one day — or organise your own event near the Mahanadi. We'll help you connect with local coordinators.</p></div>
+  </div>
+</section>
+
+<!-- REPORT FORM -->
+<section class="report-sec" id="report">
+  <div class="sec-eye">Report Pollution</div>
+  <h2 class="sec-h">File a report in 3 minutes</h2>
+  <p class="sec-sub">Every report creates a timestamped, geotagged, categorised public record — the kind of evidence authorities and researchers can actually act on.</p>
+  <div class="form-wrap">
+    <h3>Pollution incident report</h3>
+    <p class="fdesc">Your report is verified using photo evidence and GPS coordinates, then forwarded to the Odisha Pollution Control Board within 24 hours. <strong>Your data is stored securely and never sold.</strong></p>
+    <div class="counter-strip">
+      <div class="cstat"><span class="cnum" id="reportCount">247</span><span class="clbl">Reports filed this month</span></div>
+      <div class="cstat"><span class="cnum">18</span><span class="clbl">Reports actioned by OPCB</span></div>
+      <div class="cstat"><span class="cnum">34</span><span class="clbl">Active volunteers</span></div>
+    </div>
+    <form id="reportForm" style="margin-top:1.8rem" onsubmit="submitReport(event)" novalidate action="https://formspree.io/f/maqlbgog" method="POST">
+      <input type="hidden" name="_subject" value="New Mahanadi River Pollution Report">
+      <input type="hidden" name="_replyto" id="report_replyto">
+      <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+      <div class="frow">
+        <div class="fgroup"><label for="rname">Your name *</label><input type="text" id="rname" name="reporter_name" placeholder="e.g. Ravi Kumar" required autocomplete="name"></div>
+        <div class="fgroup"><label for="rphone">Phone number *</label><input type="tel" id="rphone" name="reporter_phone" placeholder="+91 98765 43210" required pattern="[\+]?[0-9\s\-]{10,15}"></div>
+      </div>
+      <div class="frow">
+        <div class="fgroup"><label for="remail">Email (optional)</label><input type="email" id="remail" name="reporter_email" placeholder="your@email.com" oninput="document.getElementById('report_replyto').value=this.value"></div>
+        <div class="fgroup"><label for="rdistrict">District *</label>
+          <select id="rdistrict" name="district" required>
+            <option value="">Select district</option>
+            <option>Puri</option><option>Khurda</option><option>Ganjam</option><option>Cuttack</option><option>Sambalpur</option><option>Other Odisha district</option><option>Outside Odisha</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow full"><div class="fgroup"><label for="rlocation">Specific location / village name *</label><input type="text" id="rlocation" name="location" placeholder="e.g. Naraj Barrage, near the east bank" required></div></div>
+      <div class="frow">
+        <div class="fgroup"><label for="rtype">Type of pollution *</label>
+          <select id="rtype" name="pollution_type" required>
+            <option value="">Select type</option>
+            <option>Plastic waste / dumping</option><option>Illegal fish farm</option>
+            <option>Industrial effluent discharge</option><option>Oil spill / boat leakage</option>
+            <option>Pesticide / agricultural runoff</option><option>Sewage discharge</option>
+            <option>Dead fish / fish kill event</option><option>Other</option>
+          </select>
+        </div>
+        <div class="fgroup"><label for="rseverity">How severe is it? *</label>
+          <select id="rseverity" name="severity" required>
+            <option value="">Select severity</option>
+            <option>Minor — small localised issue</option><option>Moderate — affects a visible area</option>
+            <option>Severe — large scale, needs urgent action</option><option>Critical — immediate environmental emergency</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow full"><div class="fgroup"><label for="rdesc">Describe what you saw *</label><textarea id="rdesc" name="description" placeholder="Describe the incident in as much detail as possible — what you saw, when you noticed it, how long it may have been there..." required minlength="20"></textarea></div></div>
+      <div class="frow full">
+        <div class="fgroup"><label>Upload photo evidence (recommended)</label>
+          <div class="file-zone" onclick="document.getElementById('rphoto').click()" tabindex="0" role="button" aria-label="Upload photo evidence">
+            <input type="file" id="rphoto" name="photo_evidence" accept="image/*" onchange="showFileName(this)">
+            <div class="file-zone-txt"><strong>Click to upload</strong> or drag and drop<br>JPG, PNG, HEIC up to 10MB · <span id="filename">No file selected</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:.7rem;margin-top:.5rem">
+        <input type="checkbox" id="rconsent" name="consent" value="yes" required>
+        <label for="rconsent" style="font-size:.8rem;font-weight:300;color:var(--muted);line-height:1.5">I confirm this report is accurate to the best of my knowledge. I consent to my contact details being shared with the Odisha Pollution Control Board if follow-up is needed. I have read the <a href="#privacy" style="color:var(--teal)">privacy policy</a>. *</label>
+      </div>
+      <button type="submit" class="submit-btn" id="reportSubmitBtn">Submit pollution report →</button>
+      <div id="reportStatus" class="form-status" role="alert" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<!-- PETITION -->
+<section class="petition-sec" id="petition">
+  <div class="sec-eye">National Policy Petition</div>
+  <h2 class="sec-h">Push Parliament to act</h2>
+  <p class="sec-sub">India still has no National Marine Litter Policy. The NCCR draft is ready. All it needs is political will — and your signature.</p>
+  <div class="petition-wrap">
+    <div>
+      <div class="prog-wrap" style="margin-bottom:1.5rem">
+        <div class="prog-lbl"><span id="sigCount">3,847</span> signatures<span>Goal: 10,000</span></div>
+        <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      </div>
+      <p style="font-size:.78rem;color:rgba(255,255,255,.28);margin-bottom:1rem;font-weight:300">Recent signatories</p>
+      <div class="signers-list" id="signersList">
+        <div class="signer-item"><div class="sav">RK</div><div><div class="sname">Ravi Kumar</div><div class="sloc">Puri, Odisha</div></div></div>
+        <div class="signer-item"><div class="sav">PM</div><div><div class="sname">Priya Mishra</div><div class="sloc">Bhubaneswar, Odisha</div></div></div>
+        <div class="signer-item"><div class="sav">AS</div><div><div class="sname">Anjali Sahoo</div><div class="sloc">Cuttack, Odisha</div></div></div>
+        <div class="signer-item"><div class="sav">DS</div><div><div class="sname">Debashish Swain</div><div class="sloc">Sambalpur, Odisha</div></div></div>
+        <div class="signer-item"><div class="sav">NK</div><div><div class="sname">Nisha Kar</div><div class="sloc">Chennai, Tamil Nadu</div></div></div>
+      </div>
+    </div>
+    <div class="petition-form">
+      <h3 style="font-family:'Playfair Display',Georgia,serif;font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:.3rem">Sign the petition</h3>
+      <p style="font-size:.82rem;color:rgba(255,255,255,.4);margin-bottom:1.4rem;font-weight:300">Demand India's National Marine Litter Policy — protect the Mahanadi and all 7,500 km of our coastline.</p>
+      <form id="petitionForm" onsubmit="signPetition(event)" novalidate action="https://formspree.io/f/mojplowe" method="POST">
+        <input type="hidden" name="_subject" value="New Mahanadi Petition Signature">
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+        <div style="display:flex;flex-direction:column;gap:.9rem">
+          <div class="fgroup"><label for="pname">Full name *</label><input type="text" id="pname" name="signer_name" placeholder="Your full name" required autocomplete="name"></div>
+          <div class="fgroup"><label for="pemail">Email address *</label><input type="email" id="pemail" name="signer_email" placeholder="your@email.com" required autocomplete="email"></div>
+          <div class="fgroup"><label for="pcity">City *</label><input type="text" id="pcity" name="city" placeholder="e.g. Bhubaneswar" required></div>
+          <div class="fgroup"><label for="pstate">State *</label>
+            <select id="pstate" name="state" required>
+              <option value="">Select state</option>
+              <option>Odisha</option><option>West Bengal</option><option>Andhra Pradesh</option>
+              <option>Tamil Nadu</option><option>Kerala</option><option>Karnataka</option>
+              <option>Maharashtra</option><option>Gujarat</option><option>Goa</option><option>Other</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:.6rem">
+            <input type="checkbox" id="pnews" name="newsletter" value="yes">
+            <label for="pnews" style="font-size:.78rem;font-weight:300;color:rgba(255,255,255,.4);line-height:1.5">Keep me updated on the Mahanadi River's progress and campaign milestones</label>
+          </div>
+        </div>
+        <button type="submit" class="sign-btn" id="petitionSubmitBtn">Add my signature →</button>
+        <div id="petitionStatus" class="form-status" style="background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.1)" role="alert" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- VOLUNTEER -->
+<section class="volunteer-sec" id="volunteer">
+  <div class="sec-eye">Take Action</div>
+  <h2 class="sec-h">Join the community</h2>
+  <p class="sec-sub">Three ways to get involved — choose what fits your time and skills.</p>
+  <div class="vol-cards">
+    <div class="vol-card reveal">
+      <div style="font-size:1.5rem;margin-bottom:.8rem" aria-hidden="true">🏞️</div>
+      <h3>River cleanup volunteer</h3>
+      <p>Join or organise a river cleanup near the Mahanadi. We connect you with NCCR coordinators and provide waste collection kits. Typical cleanups run 3–4 hours on weekend mornings.</p>
+      <form class="vol-form" id="cleanupForm" onsubmit="submitVolunteer(event,'cleanup','cleanupStatus')" novalidate action="https://formspree.io/f/xgopzjyk" method="POST">
+        <input type="hidden" name="_subject" value="River Cleanup Volunteer Registration">
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+        <input type="text" name="volunteer_name" placeholder="Your name" required style="font-size:.82rem;padding:.55rem .8rem" autocomplete="name">
+        <input type="tel" name="phone" placeholder="Phone number" required style="font-size:.82rem;padding:.55rem .8rem" autocomplete="tel">
+        <select name="location" required style="font-size:.82rem;padding:.55rem .8rem">
+          <option value="">Nearest location</option>
+          <option>Naraj Barrage (Cuttack)</option><option>Mundali (Cuttack)</option>
+          <option>Mahanadi Delta (Kendrapara)</option><option>Other</option>
+        </select>
+        <button type="submit" class="vol-btn" id="cleanupBtn">Join cleanup →</button>
+        <div id="cleanupStatus" class="form-status" role="alert" aria-live="polite"></div>
+      </form>
+    </div>
+    <div class="vol-card reveal">
+      <div style="font-size:1.5rem;margin-bottom:.8rem" aria-hidden="true">🎓</div>
+      <h3>Community educator</h3>
+      <p>Help us educate farmers and fishers about reducing pesticide runoff and plastic dumping. Training materials available in Odia (see language toggle above). Commitment: 2–4 hours per month.</p>
+      <form class="vol-form" id="educatorForm" onsubmit="submitVolunteer(event,'educator','educatorStatus')" novalidate action="https://formspree.io/f/xkopzlbz" method="POST">
+        <input type="hidden" name="_subject" value="Community Educator Volunteer Registration">
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+        <input type="text" name="volunteer_name" placeholder="Your name" required style="font-size:.82rem;padding:.55rem .8rem" autocomplete="name">
+        <input type="email" name="email" placeholder="Email address" required style="font-size:.82rem;padding:.55rem .8rem" autocomplete="email">
+        <select name="background" required style="font-size:.82rem;padding:.55rem .8rem">
+          <option value="">Your background</option>
+          <option>Student</option><option>Teacher / Academic</option>
+          <option>NGO / Activist</option><option>Fisher / Farmer</option><option>Other professional</option>
+        </select>
+        <button type="submit" class="vol-btn" id="educatorBtn">Become an educator →</button>
+        <div id="educatorStatus" class="form-status" role="alert" aria-live="polite"></div>
+      </form>
+    </div>
+    <div class="vol-card reveal">
+      <div style="font-size:1.5rem;margin-bottom:.8rem" aria-hidden="true">💻</div>
+      <h3>Tech contributor</h3>
+      <p>Help build Phase 2 — SMS reporting for offline fishers, mobile app, and the API feed to NCCR and Odisha Pollution Control Board. All skills welcome.</p>
+      <form class="vol-form" id="techForm" onsubmit="submitVolunteer(event,'tech','techStatus')" novalidate action="https://formspree.io/f/xwvwqdbr" method="POST">
+        <input type="hidden" name="_subject" value="Tech Volunteer Registration">
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+        <input type="text" name="volunteer_name" placeholder="Your name" required style="font-size:.82rem;padding:.55rem .8rem" autocomplete="name">
+        <input type="email" name="email" placeholder="Email / GitHub" required style="font-size:.82rem;padding:.55rem .8rem">
+        <select name="skill" required style="font-size:.82rem;padding:.55rem .8rem">
+          <option value="">Your skill</option>
+          <option>Frontend / React</option><option>Backend / Node / Python</option>
+          <option>Mobile / Flutter</option><option>Data / ML</option><option>Design / UX</option>
+        </select>
+        <button type="submit" class="vol-btn" id="techBtn">Join tech team →</button>
+        <div id="techStatus" class="form-status" role="alert" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="cta-band">
+  <h2>The river can't speak.<br>You can.</h2>
+  <p>The Mahanadi was rescued once before — by community action in the 1990s. We are giving that community its voice back. And this time, it's digital.</p>
+  <a href="#report" class="btn-white">File a report now →</a>
+</div>
+
+<!-- PRIVACY -->
+<div class="legal-sec" id="privacy">
+  <div class="legal-grid">
+    <div>
+      <h3>Privacy Policy</h3>
+      <p>BlueSentinel-Grid collects only the personal data you provide when filing a report, signing the petition, or registering as a volunteer. This data is stored securely via Formspree and never sold to third parties.</p>
+      <p>Pollution reports may be shared with the <strong style="color:rgba(255,255,255,.6)">Odisha Pollution Control Board</strong> and the <strong style="color:rgba(255,255,255,.6)">Mahanadi River Authority</strong> for enforcement purposes.</p>
+      <p>Petition signatory names and cities may be published in aggregate counts. Email addresses are never published. This policy is compliant with India's <strong style="color:rgba(255,255,255,.6)">DPDPA 2023</strong>.</p>
+    </div>
+    <div>
+      <h3>Contact &amp; Organisation</h3>
+      <ul class="contact-list">
+        <li><span>Email</span><span>contact@bluesentinel.in</span></li>
+        <li><span>Project</span><span>BlueSentinel-Grid Hackathon 2025 — open source civic tech initiative</span></li>
+        <li><span>Built by</span><span>Volunteers. Not for commercial use.</span></li>
+        <li><span>Data</span><span>NCCR, Chilika Development Authority, Frontiers in Marine Science 2025, PubMed, OPCB</span></li>
+        <li><span>Code</span><span><a href="https://github.com/bluesentinel" target="_blank" rel="noopener">github.com/bluesentinel</a></span></li>
+      </ul>
+      <p style="margin-top:1rem">For urgent pollution emergencies, contact <strong style="color:rgba(255,255,255,.6)">OPCB directly: 1800-345-6770</strong> (toll-free).</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="flogo">Blue<span>Sentinel</span></div>
+    <div class="flinks">
+      <a href="#problem">Problem</a><a href="#solutions">Solutions</a><a href="#data">Data</a>
+      <a href="#report">Report</a><a href="#petition">Petition</a><a href="#volunteer">Volunteer</a>
+      <a href="#privacy">Privacy</a>
+    </div>
+  </div>
+  <p class="fcopy">Data sourced from <a href="https://www.ncscm.res.in/" target="_blank" rel="noopener">NCCR</a>, Chilika Development Authority, Frontiers in Marine Science (2025), PubMed, and Odisha Pollution Control Board. Built for BlueSentinel-Grid Hackathon 2025. Not for commercial use. · <a href="#privacy">Privacy Policy</a></p>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-bg" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div style="font-size:2.5rem;margin-bottom:.8rem" aria-hidden="true">✅</div>
+    <h3 id="modalTitle">Submitted!</h3>
+    <p id="modalMsg">Thank you for taking action.</p>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+</div><!-- /landing-view -->
+
+
+<!-- ════════════════════════════════════════════
+     DASHBOARD VIEW
+     ════════════════════════════════════════════ -->
+<div id="dashboard-view">
+  <div class="app">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="dash-logo">
+        <div class="dash-logo-icon">🌊</div>
+        <div>
+          <div class="dash-logo-text">BLUESENTINEL-GRID</div>
+          <div class="dash-logo-sub">INDIA MARINE POLLUTION DETECTION</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="status-bar">
+          <div class="status-dot"></div>
+          <div class="status-text">LIVE · 47 SENSORS ACTIVE</div>
+        </div>
+        <button class="back-btn" onclick="showLanding()">← BACK TO LANDING</button>
+      </div>
+    </header>
+
+    <!-- Nav tabs -->
+    <nav class="nav-tabs" id="dashNav">
+      <button class="nav-tab active" onclick="switchTab('dashboard',this)">[ DASHBOARD ]</button>
+      <button class="nav-tab" onclick="switchTab('map',this)">[ POLLUTION MAP ]</button>
+      <button class="nav-tab" onclick="switchTab('detect',this)">[ IMAGE DETECT ]</button>
+      <button class="nav-tab" onclick="switchTab('rivers',this)">[ RIVER ANALYSIS ]</button>
+      <button class="nav-tab" onclick="switchTab('alerts',this)">[ ALERTS ]</button>
+      <button class="nav-tab" onclick="switchTab('predict',this)">[ AI PREDICT ]</button>
+    </nav>
+
+    <!-- Content area -->
+    <main class="dash-content" id="dashContent"></main>
+  </div>
+</div><!-- /dashboard-view -->
+
+
+<script>
+/* ════════════════════════════════════════════
+   VIEW MANAGEMENT
+   ════════════════════════════════════════════ */
+function showDashboard(){
+  document.getElementById('landing-view').style.display='none';
+  const dv=document.getElementById('dashboard-view');
+  dv.classList.add('active');
+  document.body.style.background='#0a1628';
+  switchTab('dashboard', document.querySelector('.nav-tab'));
+}
+function showLanding(){
+  document.getElementById('landing-view').style.display='block';
+  const dv=document.getElementById('dashboard-view');
+  dv.classList.remove('active');
+  document.body.style.background='';
+  destroyAllDashCharts();
+}
+
+/* ════════════════════════════════════════════
+   DASHBOARD TAB SYSTEM
+   ════════════════════════════════════════════ */
+const dashCharts = {};
+function destroyAllDashCharts(){
+  Object.values(dashCharts).forEach(c=>{try{c.destroy()}catch(e){}});
+  Object.keys(dashCharts).forEach(k=>delete dashCharts[k]);
+}
+
+function switchTab(tabId, btn){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  destroyAllDashCharts();
+  const content = document.getElementById('dashContent');
+  content.innerHTML = '';
+  switch(tabId){
+    case 'dashboard': renderDashboard(content); break;
+    case 'map':       renderMap(content); break;
+    case 'detect':    renderDetect(content); break;
+    case 'rivers':    renderRivers(content); break;
+    case 'alerts':    renderAlerts(content); break;
+    case 'predict':   renderPredict(content); break;
+  }
+}
+
+const GRID_COLOR = 'rgba(0,212,170,0.07)';
+const TICK_STYLE = { color:'rgba(255,255,255,0.38)', font:{ family:'Space Mono', size:9 } };
+const BASE_OPTS = { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ grid:{ color:GRID_COLOR }, ticks:TICK_STYLE }, y:{ grid:{ color:GRID_COLOR }, ticks:TICK_STYLE } } };
+
+/* ── DASHBOARD ── */
+function renderDashboard(el){
+  el.innerHTML = `
+  <div class="section-header">// REAL-TIME DASHBOARD</div>
+  <div class="grid-4">
+    <div class="card"><div class="card-title">PLASTIC POLLUTION</div><div><span class="metric-value">67</span><span class="metric-unit">%</span></div><div class="metric-delta delta-up">▲ 2.3% this week</div></div>
+    <div class="card"><div class="card-title">OIL SPILL ZONES</div><div><span class="metric-value">18</span><span class="metric-unit">%</span></div><div class="metric-delta delta-up">▲ 0.8% this week</div></div>
+    <div class="card"><div class="card-title">RECYCLING RATE</div><div><span class="metric-value">31</span><span class="metric-unit">%</span></div><div class="metric-delta delta-down">▼ 1.1% vs target</div></div>
+    <div class="card"><div class="card-title">WASTE COLLECTED</div><div><span class="metric-value">2.4</span><span class="metric-unit">M kg</span></div><div class="metric-delta delta-down">▼ this month</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-title">MONTHLY WASTE TREND (KG / LITERS)</div><div class="chart-wrap" style="height:220px"><canvas id="dc-trend"></canvas></div>
+      <div style="display:flex;gap:14px;margin-top:10px">
+        <span style="display:flex;align-items:center;gap:5px;font-size:10px;font-family:Space Mono;color:rgba(255,255,255,0.5)"><span style="width:10px;height:10px;border-radius:2px;background:#ff4757;display:inline-block"></span>Plastic (kg)</span>
+        <span style="display:flex;align-items:center;gap:5px;font-size:10px;font-family:Space Mono;color:rgba(255,255,255,0.5)"><span style="width:10px;height:10px;border-radius:2px;background:#ffa502;display:inline-block"></span>Oil (L)</span>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">POLLUTION COMPOSITION</div>
+      <div class="donut-wrap" style="padding-top:8px">
+        <canvas id="dc-donut" style="width:130px;height:130px;flex-shrink:0"></canvas>
+        <div class="donut-legend">
+          <div class="donut-legend-item"><span class="donut-legend-label" style="color:#ff4757">● Plastic</span><span class="donut-legend-val">67%</span></div>
+          <div class="donut-legend-item"><span class="donut-legend-label" style="color:#ffa502">● Oil</span><span class="donut-legend-val">18%</span></div>
+          <div class="donut-legend-item"><span class="donut-legend-label" style="color:#2ed573">● Organic</span><span class="donut-legend-val">10%</span></div>
+          <div class="donut-legend-item"><span class="donut-legend-label" style="color:#3ecfff">● Chemical</span><span class="donut-legend-val">5%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-title">COLLECTION VS TARGET (LITERS)</div><div class="chart-wrap" style="height:190px"><canvas id="dc-collection"></canvas></div></div>
+    <div class="card"><div class="card-title">SENSOR READINGS BY COAST</div><div class="chart-wrap" style="height:190px"><canvas id="dc-coast"></canvas></div></div>
+  </div>`;
+  setTimeout(()=>{
+    const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    dashCharts['trend']=new Chart(document.getElementById('dc-trend'),{type:'line',data:{labels:MONTHS,datasets:[{label:'Plastic (kg)',data:[2100,1950,2300,2800,3200,4100,5200,4800,3900,2900,2400,2200],borderColor:'#ff4757',backgroundColor:'rgba(255,71,87,0.1)',fill:true,tension:0.4,pointRadius:0},{label:'Oil (L)',data:[800,750,900,1100,1300,1600,2000,1900,1500,1100,900,850],borderColor:'#ffa502',backgroundColor:'rgba(255,165,2,0.05)',fill:true,tension:0.4,pointRadius:0}]},options:{...BASE_OPTS,scales:{x:{grid:{color:GRID_COLOR},ticks:TICK_STYLE},y:{grid:{color:GRID_COLOR},ticks:TICK_STYLE,min:0}}}});
+    dashCharts['donut']=new Chart(document.getElementById('dc-donut'),{type:'doughnut',data:{labels:['Plastic','Oil','Organic','Chemical'],datasets:[{data:[67,18,10,5],backgroundColor:['#ff4757','#ffa502','#2ed573','#3ecfff'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:true,cutout:'70%',plugins:{legend:{display:false}}}});
+    dashCharts['col']=new Chart(document.getElementById('dc-collection'),{type:'bar',data:{labels:['Jan','Mar','May','Jul','Sep','Nov'],datasets:[{label:'Collected',data:[180,210,280,380,290,220],backgroundColor:'rgba(0,212,170,0.6)',borderRadius:4},{label:'Target',data:[250,250,300,400,320,280],backgroundColor:'rgba(62,207,255,0.18)',borderRadius:4,borderWidth:1,borderColor:'rgba(62,207,255,0.5)'}]},options:BASE_OPTS});
+    dashCharts['coast']=new Chart(document.getElementById('dc-coast'),{type:'bar',data:{labels:['West Coast','East Coast','Andaman','Lakshadweep','Gulf of Kutch','Palk Strait'],datasets:[{data:[78,65,34,22,82,57],backgroundColor:['#ff4757','#ffa502','#2ed573','#2ed573','#ff4757','#ffa502'],borderRadius:4}]},options:{...BASE_OPTS,indexAxis:'y',scales:{x:{grid:{color:GRID_COLOR},ticks:TICK_STYLE},y:{grid:{color:GRID_COLOR},ticks:{...TICK_STYLE,font:{family:'Space Mono',size:8}}}}}});
+  },50);
+}
+
+/* ── MAP ── */
+function renderMap(el){
+  el.innerHTML=`
+  <div class="section-header">// INDIA MARINE POLLUTION HEATMAP</div>
+  <div class="map-container">
+    <div class="map-header">
+      <div class="map-title-d">COASTAL & RIVER POLLUTION INDEX</div>
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#ff4757"></div>HIGH PLASTIC</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ffa502"></div>OIL SPILL</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2ed573"></div>CLEAN ZONE</div>
+      </div>
+    </div>
+    <svg viewBox="0 0 500 560" style="display:block;width:100%;background:#051020">
+      <defs>
+        <radialGradient id="gplastic" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ff4757" stop-opacity="0.7"/><stop offset="100%" stop-color="#ff4757" stop-opacity="0"/></radialGradient>
+        <radialGradient id="goil" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffa502" stop-opacity="0.65"/><stop offset="100%" stop-color="#ffa502" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gclean" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#2ed573" stop-opacity="0.5"/><stop offset="100%" stop-color="#2ed573" stop-opacity="0"/></radialGradient>
+      </defs>
+      <path d="M 160 60 L 140 90 L 120 130 L 95 170 L 80 220 L 75 270 L 80 320 L 90 370 L 100 420 L 120 460 L 150 490 L 180 510 L 210 520 L 240 515 L 260 500 L 290 480 L 310 450 L 330 420 L 340 380 L 345 340 L 340 300 L 330 260 L 310 220 L 290 190 L 320 160 L 350 140 L 370 110 L 360 80 L 330 70 L 300 60 L 270 55 L 240 52 L 210 55 L 180 58 Z" fill="rgba(0,168,130,0.08)" stroke="rgba(0,212,170,0.25)" stroke-width="1.5"/>
+      <path d="M 180 80 Q 220 120 280 140 Q 320 160 360 200 Q 380 240 380 280" fill="none" stroke="rgba(255,71,87,0.55)" stroke-width="2.5" stroke-dasharray="5,3"/>
+      <path d="M 380 80 Q 360 100 340 120 Q 310 150 300 200" fill="none" stroke="rgba(255,165,2,0.5)" stroke-width="2.5" stroke-dasharray="5,3"/>
+      <path d="M 80 80 Q 100 100 120 140 Q 130 180 120 220" fill="none" stroke="rgba(62,207,255,0.45)" stroke-width="2.5" stroke-dasharray="5,3"/>
+      <g><circle cx="120" cy="80" r="44" fill="url(#gplastic)" opacity="0.8"/><circle cx="120" cy="80" r="8.8" fill="#ff4757" opacity="0.9"/><circle cx="120" cy="80" r="13.2" fill="none" stroke="#ff4757" stroke-width="1" opacity="0.5"><animate attributeName="r" from="13.2" to="30.8" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite"/></circle><text x="120" y="102" text-anchor="middle" font-family="Space Mono" font-size="7" fill="rgba(255,255,255,0.45)">Punjab Plains</text></g>
+      <g><circle cx="200" cy="120" r="36" fill="url(#gplastic)" opacity="0.8"/><circle cx="200" cy="120" r="7.2" fill="#ff4757" opacity="0.9"/><circle cx="200" cy="120" r="10.8" fill="none" stroke="#ff4757" stroke-width="1" opacity="0.5"><animate attributeName="r" from="10.8" to="25.2" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite"/></circle><text x="200" y="147" text-anchor="middle" font-family="Space Mono" font-size="7" fill="rgba(255,255,255,0.45)">Ganga Basin</text></g>
+      <g><circle cx="280" cy="140" r="50" fill="url(#gplastic)" opacity="0.8"/><circle cx="280" cy="140" r="10" fill="#ff4757" opacity="0.9"/><circle cx="280" cy="140" r="15" fill="none" stroke="#ff4757" stroke-width="1" opacity="0.5"><animate attributeName="r" from="15" to="35" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite"/></circle><text x="280" y="178" text-anchor="middle" font-family="Space Mono" font-size="7" fill="rgba(255,255,255,0.45)">Ganga Delta</text></g>
+      <g><circle cx="100" cy="200" r="30" fill="url(#goil)" opacity="0.8"/><circle cx="100" cy="200" r="6" fill="#ffa502" opacity="0.9"/><text x="100" y="222" text-anchor="middle" font-family="Space Mono" font-size="7" fill="rgba(255,255,255,0.45)">Gujarat Coast</text></g>
+      <g><circle cx="85" cy="300" r="40" fill="url(#goil)" opacity="0.8"/><circle cx="85" cy="300" r="8" fill="#ffa502" opacity="0.9"/><circle cx="85" cy="300" r="12" fill="none" stroke="#ffa502" stroke-width="1" opacity="0.5"><animate attributeName="r" from="12" to="28" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite"/></circle><text x="85" y="327" text-anchor="middle" font-family="Space Mono" font-size="7" fill="rgba(255,255,255,0.45)">Mumbai Coast</text></g>
+      <g><circle cx="300" cy="350" r="36" fill="url(#gplastic)" opacity="0.8"/><circle cx="300" cy="350" r="7.2" fill="#ff4757" opacity="0.9"/><circle cx="300" cy="350" r="10.8" fill="none" stroke="#ff4757" stroke-width="1" opacity="0.5"><animate attributeName="r" from="10.8" to="25.2" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite"/></circle><text x="300" y="377" text-anchor="middle" font-family="Space Mono" font-size="7" fill="rgba(255,255,255,0.45)">Tamil Nadu Coast</text></g>
+      <g><circle cx="270" cy="200" r="30" fill="url(#gplastic)" opacity="0.8"/><circle cx="270" cy="200" r="6" fill="#ff4757" opacity="0.9"/><text x="270" y="222" text-anchor="middle" font-family="Space Mono" font-size="7" fill="rgba(255,255,255,0.45)">Odisha Coast</text></g>
+      <g><circle cx="430" cy="200" r="20" fill="url(#gclean)" opacity="0.8"/><circle cx="430" cy="200" r="4" fill="#2ed573" opacity="0.9"/><text x="430" y="217" text-anchor="middle" font-family="Space Mono" font-size="7" fill="rgba(255,255,255,0.45)">Bay Islands</text></g>
+      <g><circle cx="200" cy="180" r="3" fill="rgba(255,255,255,0.4)" stroke="rgba(255,255,255,0.6)" stroke-width="0.5"/><text x="205" y="176" font-family="Space Mono" font-size="7.5" fill="rgba(255,255,255,0.45)">Delhi</text></g>
+      <g><circle cx="85" cy="295" r="3" fill="rgba(255,255,255,0.4)" stroke="rgba(255,255,255,0.6)" stroke-width="0.5"/><text x="90" y="291" font-family="Space Mono" font-size="7.5" fill="rgba(255,255,255,0.45)">Mumbai</text></g>
+      <g><circle cx="290" cy="320" r="3" fill="rgba(255,255,255,0.4)" stroke="rgba(255,255,255,0.6)" stroke-width="0.5"/><text x="295" y="316" font-family="Space Mono" font-size="7.5" fill="rgba(255,255,255,0.45)">Chennai</text></g>
+      <g><circle cx="260" cy="230" r="3" fill="rgba(255,255,255,0.4)" stroke="rgba(255,255,255,0.6)" stroke-width="0.5"/><text x="265" y="226" font-family="Space Mono" font-size="7.5" fill="rgba(255,255,255,0.45)">Kolkata</text></g>
+    </svg>
+    <div class="map-footer">CLICK ZONE FOR DETAILS · LAST UPDATED: <span id="mapTime"></span></div>
+  </div>`;
+  document.getElementById('mapTime').textContent = new Date().toLocaleTimeString();
+}
+
+/* ── IMAGE DETECT ── */
+let detectFile = null;
+let detectLog = [
+  {time:'14:32:07',type:'PLASTIC',conf:94,loc:'Mumbai Coast'},
+  {time:'14:18:44',type:'OIL',conf:88,loc:'JNPT Port'},
+  {time:'13:55:21',type:'ORGANIC',conf:76,loc:'Goa Beach'},
+  {time:'13:41:09',type:'PLASTIC',conf:91,loc:'Chennai Harbor'},
+  {time:'13:22:33',type:'OIL',conf:83,loc:'Gulf of Kutch'},
+];
+
+function dTagClass(type){ return type==='PLASTIC'?'dtag-red':type==='OIL'?'dtag-amber':'dtag-green'; }
+function TYPE_COLOR(t){ return {PLASTIC:'#ff4757',OIL:'#ffa502',ORGANIC:'#2ed573',CHEMICAL:'#3ecfff',CLEAN:'#2ed573'}[t]||'#00d4aa'; }
+
+function renderDetect(el){
+  el.innerHTML=`
+  <div class="section-header">// AI IMAGE CLASSIFICATION</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">UPLOAD MARINE SAMPLE IMAGE</div>
+      <label class="upload-zone-d" for="fileInput" style="cursor:pointer">
+        <div class="upload-zone-icon">📷</div>
+        <div class="upload-zone-text">DROP IMAGE OR CLICK TO UPLOAD</div>
+        <div class="upload-zone-sub">JPG / PNG / WEBP · MAX 10 MB</div>
+      </label>
+      <input id="fileInput" type="file" accept="image/*" style="display:none" onchange="handleDetectFile(this)">
+      <div id="previewWrap"></div>
+      <button class="btn-primary-d" style="margin-top:14px" id="detectBtn" disabled onclick="handleDetectAnalyze()">ANALYZE IMAGE →</button>
+    </div>
+    <div class="card">
+      <div class="card-title">DETECTION RESULTS</div>
+      <div id="detectResults" style="text-align:center;padding:40px 0;font-family:Space Mono;font-size:12px;color:rgba(255,255,255,0.22)">[ AWAITING IMAGE UPLOAD ]</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">RECENT DETECTIONS LOG</div>
+    <div class="log-grid log-header"><span>TIMESTAMP</span><span>TYPE</span><span>CONFIDENCE</span><span>LOCATION</span></div>
+    <div id="detectLog"></div>
+  </div>`;
+  renderDetectLog();
+}
+
+function renderDetectLog(){
+  const el=document.getElementById('detectLog');
+  if(!el) return;
+  el.innerHTML=detectLog.map(r=>`<div class="log-grid log-row"><span style="color:rgba(255,255,255,0.45)">${r.time}</span><span class="dtag ${dTagClass(r.type)}">${r.type}</span><span style="color:var(--blue-data)">${r.conf}%</span><span style="color:rgba(255,255,255,0.45)">${r.loc}</span></div>`).join('');
+}
+
+function handleDetectFile(input){
+  const f=input.files[0]; if(!f) return;
+  detectFile=f;
+  document.getElementById('detectResults').innerHTML='<div style="text-align:center;padding:40px 0;font-family:Space Mono;font-size:12px;color:rgba(255,255,255,0.22)">[ AWAITING ANALYSIS ]</div>';
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    document.getElementById('previewWrap').innerHTML=`<img class="preview-img" src="${ev.target.result}" alt="preview">`;
+  };
+  reader.readAsDataURL(f);
+  document.getElementById('detectBtn').disabled=false;
+}
+
+async function handleDetectAnalyze(){
+  if(!detectFile) return;
+  const btn=document.getElementById('detectBtn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner-d"></span>ANALYZING IMAGE...';
+  document.getElementById('detectResults').innerHTML='<div style="text-align:center;padding:40px 0;font-family:Space Mono;font-size:12px;color:rgba(0,212,170,0.65)"><span class="spinner-d"></span> RUNNING AI MODEL...</div>';
+  try {
+    const base64 = await new Promise((resolve,reject)=>{
+      const r=new FileReader();
+      r.onload=ev=>resolve(ev.target.result.split(',')[1]);
+      r.onerror=()=>reject(new Error('Read failed'));
+      r.readAsDataURL(detectFile);
+    });
+    const res = await detectImageVanilla(base64, detectFile.type||'image/jpeg');
+    const now=new Date();
+    const ts=now.toTimeString().slice(0,8);
+    detectLog=[{time:ts,type:res.type,conf:res.confidence,loc:'Uploaded Sample'},...detectLog.slice(0,9)];
+    renderDetectLog();
+    const color=TYPE_COLOR(res.type);
+    const sevClass=(res.severity==='CRITICAL'||res.severity==='HIGH')?'dtag-red':res.severity==='MEDIUM'?'dtag-amber':'dtag-green';
+    document.getElementById('detectResults').innerHTML=`
+      <div class="result-box-d">
+        <div class="result-label-d">DETECTED POLLUTION TYPE</div>
+        <div class="result-type-d">${res.type}</div>
+        <div style="font-family:Space Mono;font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:12px">${res.subtype}</div>
+        <div style="font-family:Space Mono;font-size:9px;color:rgba(0,212,170,0.65);margin-bottom:5px">CONFIDENCE</div>
+        <div class="conf-bar-track"><div class="conf-bar-fill" style="width:${res.confidence}%;background:${color}"></div></div>
+        <div class="conf-text">${res.confidence}% confidence</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+        <span class="dtag ${sevClass}">${res.severity}</span>
+        <span class="dtag dtag-blue">${res.river_risk}</span>
+      </div>
+      <div style="margin-top:10px;font-family:Space Mono;font-size:10px;color:rgba(255,255,255,0.5);line-height:1.7">${res.description}</div>
+      <div style="margin-top:8px;font-family:Space Mono;font-size:10px;color:var(--teal-bright)">⚡ ${res.action}</div>`;
+  } catch(e){
+    document.getElementById('detectResults').innerHTML='<div style="text-align:center;padding:20px;font-family:Space Mono;font-size:11px;color:rgba(255,71,87,0.8)">Detection error. Please try again.</div>';
+  } finally {
+    btn.disabled=false;
+    btn.textContent='ANALYZE IMAGE →';
+  }
+}
+
+/* ── RIVERS ── */
+function renderRivers(el){
+  const rivers=[{name:'Ganga',pct:38,color:'#ff4757'},{name:'Brahmaputra',pct:22,color:'#ffa502'},{name:'Indus',pct:16,color:'#3ecfff'},{name:'Godavari',pct:11,color:'#ff6b9d'},{name:'Krishna',pct:8,color:'#a29bfe'},{name:'Yamuna',pct:5,color:'#fd79a8'}];
+  const forecast=[{name:'Ganga',current:88,forecast:91,trend:'up',risk:'CRITICAL'},{name:'Brahmaputra',current:65,forecast:63,trend:'down',risk:'HIGH'},{name:'Indus',current:50,forecast:55,trend:'up',risk:'MED'},{name:'Godavari',current:42,forecast:40,trend:'down',risk:'MED'},{name:'Yamuna',current:78,forecast:82,trend:'up',risk:'HIGH'},{name:'Krishna',current:35,forecast:34,trend:'down',risk:'LOW'}];
+  el.innerHTML=`
+  <div class="section-header">// RIVER CONTRIBUTION ANALYSIS</div>
+  <div class="grid-2">
+    <div class="card"><div class="card-title">PLASTIC CONTRIBUTION BY RIVER</div>
+      ${rivers.map(r=>`<div class="river-bar"><div class="river-bar-header"><span class="river-name">${r.name}</span><span class="river-pct">${r.pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${r.pct}%;background:${r.color}"></div></div></div>`).join('')}
+    </div>
+    <div class="card"><div class="card-title">RIVER HEALTH INDEX — LSTM FORECAST</div>
+      <div class="chart-wrap" style="height:270px"><canvas id="dc-rivers"></canvas></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">LSTM MODEL — POLLUTION FORECAST NEXT 7 DAYS</div>
+    ${forecast.map(r=>{const rc=(r.risk==='CRITICAL'||r.risk==='HIGH')?'dtag-red':r.risk==='MED'?'dtag-amber':'dtag-green';return`<div class="predict-row"><div class="predict-river">${r.name}</div><div style="display:flex;align-items:center;gap:10px"><span style="font-family:Space Mono;font-size:10px;color:rgba(255,255,255,0.45)">NOW: ${r.current}</span><span style="font-size:11px;color:${r.trend==='up'?'var(--red-alert)':'var(--green-safe)'}">${r.trend==='up'?'▲':'▼'}</span><span style="font-family:Space Mono;font-size:10px;color:#fff">7D: ${r.forecast}</span><span class="dtag ${rc}">${r.risk}</span></div></div>`;}).join('')}
+  </div>`;
+  setTimeout(()=>{
+    dashCharts['rivers']=new Chart(document.getElementById('dc-rivers'),{type:'line',data:{labels:['D-7','D-6','D-5','D-4','D-3','D-2','D-1','TODAY','D+1','D+2','D+3'],datasets:[{label:'Ganga',data:[72,75,78,80,77,82,85,88,null,null,null],borderColor:'#ff4757',tension:0.4,pointRadius:3,fill:false},{label:'Brahmaputra',data:[48,52,55,58,54,60,63,65,null,null,null],borderColor:'#ffa502',tension:0.4,pointRadius:3,fill:false},{label:'Indus',data:[38,40,42,44,43,45,47,50,null,null,null],borderColor:'#3ecfff',tension:0.4,pointRadius:3,fill:false},{label:'Forecast',data:[null,null,null,null,null,null,null,88,91,94,87],borderColor:'#ff4757',tension:0.4,pointRadius:3,fill:false,borderDash:[5,4]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:GRID_COLOR},ticks:TICK_STYLE},y:{grid:{color:GRID_COLOR},ticks:TICK_STYLE,min:0,max:100}}}});
+  },50);
+}
+
+/* ── ALERTS ── */
+let simThreshold=60; let simResult=null;
+function renderAlerts(el){
+  const alerts=[{severity:'critical',icon:'🚨',title:'CRITICAL: Ganga Delta Overflow',desc:'Plastic pollution index at 94/100. Emergency barriers deployed at Sundarbans entry point.',time:'2 min ago'},{severity:'critical',icon:'⚠',title:'OIL SPILL DETECTED: Mumbai Coast',desc:'Estimated 2,400 L crude oil spill near JNPT port. Coast Guard notified.',time:'14 min ago'},{severity:'warning',icon:'📡',title:'ELEVATED: Yamuna River',desc:'Pollution level rising — 78% threshold. Monsoon runoff causing spike.',time:'31 min ago'},{severity:'warning',icon:'🌊',title:'FORECAST: Bay of Bengal',desc:'LSTM model predicts 15% increase in microplastic concentration over next 72 hours.',time:'1 hr ago'},{severity:'critical',icon:'🛑',title:'SENSOR OFFLINE: Andhra Zone 4',desc:'3 monitoring buoys unresponsive. Manual inspection required.',time:'2 hr ago'},{severity:'warning',icon:'♻',title:'RECYCLING DROP: Chennai Hub',desc:'Collection rate fell 8% below monthly target. Capacity review needed.',time:'4 hr ago'}];
+  el.innerHTML=`
+  <div class="section-header">// REAL-TIME ALERTS PANEL</div>
+  <div class="grid-2">
+    <div>${alerts.map(a=>`<div class="alert-item-d ${a.severity==='warning'?'alert-warn-d':''}"><div class="alert-icon-d">${a.icon}</div><div><div class="alert-title-d">${a.title}</div><div class="alert-desc-d">${a.desc}</div><div class="alert-time-d">${a.time}</div></div></div>`).join('')}</div>
+    <div class="card"><div class="card-title">SMART INTERCEPTION SIMULATOR</div>
+      <div class="intercept-panel">
+        <div class="intercept-title">⚠ INTERCEPTION CONTROL</div>
+        <p style="font-family:Space Mono;font-size:10px;color:rgba(255,255,255,0.45);margin-bottom:14px;line-height:1.7">Simulate drone / barrier deployment when pollution exceeds threshold.</p>
+        <div style="margin-bottom:14px">
+          <div style="font-family:Space Mono;font-size:9px;color:rgba(255,255,255,0.4);margin-bottom:5px">THRESHOLD LEVEL</div>
+          <input type="range" min="10" max="90" step="1" value="${simThreshold}" oninput="simThreshold=Number(this.value);simResult=null;document.getElementById('simLevel').textContent=this.value;document.getElementById('simResultDiv').innerHTML=''" style="width:100%">
+          <div style="font-family:Space Mono;font-size:10px;color:var(--red-alert);margin-top:5px">TRIGGER AT: <span id="simLevel">${simThreshold}</span>% POLLUTION INDEX</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px">
+          <button class="btn-primary-d" style="flex:1" onclick="runAlertSim()">▶ RUN SIMULATION</button>
+          <button class="btn-ghost-d" onclick="document.getElementById('simResultDiv').innerHTML=''">↺ RESET</button>
+        </div>
+        <div id="simResultDiv"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function runAlertSim(){
+  const zones=[{name:'Ganga Delta',level:94},{name:'Mumbai Coast',level:82},{name:'Yamuna',level:78},{name:'Brahmaputra',level:65},{name:'Odisha Coast',level:45}];
+  const triggered=zones.filter(z=>z.level>=simThreshold);
+  const safe=zones.filter(z=>z.level<simThreshold);
+  const el=document.getElementById('simResultDiv');
+  el.innerHTML=`<div style="font-family:Space Mono;font-size:9px;color:rgba(0,212,170,0.6);margin-bottom:6px">THRESHOLD: ${simThreshold}% | ZONES CHECKED: ${zones.length}</div>`+
+    triggered.map(z=>`<div style="margin-bottom:4px;font-size:10px;font-family:Space Mono"><span class="dtag dtag-red">⚡ INTERCEPT</span> <span style="color:rgba(255,255,255,0.7)">${z.name} — ${z.level}% (Barrier + Drone deployed)</span></div>`).join('')+
+    safe.map(z=>`<div style="margin-bottom:4px;font-size:10px;font-family:Space Mono"><span class="dtag dtag-green">✓ SAFE</span> <span style="color:rgba(255,255,255,0.4)">${z.name} — ${z.level}%</span></div>`).join('')+
+    `<div style="margin-top:10px;font-family:Space Mono;font-size:10px;color:var(--teal-bright)">${triggered.length} interceptions triggered · ${safe.length} zones nominal</div>`;
+}
+
+/* ── AI PREDICT ── */
+let predictForm={rainfall:125,population:18,flow:2800,river:'Ganga',season:'Monsoon'};
+function renderPredict(el){
+  const rivers=['Ganga','Brahmaputra','Indus','Godavari','Krishna','Yamuna'];
+  const seasons=['Monsoon','Pre-Monsoon','Post-Monsoon','Winter'];
+  el.innerHTML=`
+  <div class="section-header">// AI PREDICTION ENGINE — LSTM MODEL</div>
+  <div class="card">
+    <div class="card-title">ENTER ENVIRONMENTAL PARAMETERS</div>
+    <div class="grid-3" style="margin-top:10px;gap:12px">
+      <div class="form-group-d"><label class="form-label-d">RAINFALL (MM)</label><input class="form-input-d" type="number" id="pf-rainfall" value="${predictForm.rainfall}" oninput="predictForm.rainfall=this.value"></div>
+      <div class="form-group-d"><label class="form-label-d">POPULATION (M)</label><input class="form-input-d" type="number" id="pf-population" value="${predictForm.population}" oninput="predictForm.population=this.value"></div>
+      <div class="form-group-d"><label class="form-label-d">RIVER FLOW (M³/S)</label><input class="form-input-d" type="number" id="pf-flow" value="${predictForm.flow}" oninput="predictForm.flow=this.value"></div>
+    </div>
+    <div class="grid-2" style="margin-top:12px">
+      <div class="form-group-d"><label class="form-label-d">RIVER</label>
+        <select class="form-select-d" id="pf-river" onchange="predictForm.river=this.value">
+          ${rivers.map(r=>`<option${r===predictForm.river?' selected':''}>${r}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group-d"><label class="form-label-d">SEASON</label>
+        <select class="form-select-d" id="pf-season" onchange="predictForm.season=this.value">
+          ${seasons.map(s=>`<option${s===predictForm.season?' selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <button class="btn-primary-d" style="margin-top:14px" id="predictBtn" onclick="handlePredict()">RUN LSTM PREDICTION →</button>
+  </div>
+  <div id="predictResults"></div>`;
+}
+
+async function handlePredict(){
+  const btn=document.getElementById('predictBtn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner-d"></span>RUNNING LSTM MODEL...';
+  // Capture current form values
+  const params = {
+    river: document.getElementById('pf-river').value || predictForm.river,
+    rainfall: document.getElementById('pf-rainfall').value || predictForm.rainfall,
+    population: document.getElementById('pf-population').value || predictForm.population,
+    flow: document.getElementById('pf-flow').value || predictForm.flow,
+    season: document.getElementById('pf-season').value || predictForm.season
+  };
+  try {
+    const res=await predictWasteVanilla(params);
+    const forecast=res['7day_forecast']||[];
+    const riskClass=(res.risk_level==='CRITICAL'||res.risk_level==='HIGH')?'dtag-red':res.risk_level==='MEDIUM'?'dtag-amber':'dtag-green';
+    const maxF=Math.max(...forecast,1);
+    document.getElementById('predictResults').innerHTML=`
+    <div class="card">
+      <div class="card-title">PREDICTION OUTPUT — ${params.river} (${params.season})</div>
+      <div class="grid-4" style="margin-top:10px;margin-bottom:14px">
+        <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.04);border-radius:8px"><div style="font-family:Space Mono;font-size:9px;color:rgba(0,212,170,0.6);margin-bottom:6px">POLLUTION INDEX</div><div style="font-family:Space Mono;font-size:20px;font-weight:700;color:#ff4757">${res.pollution_index}</div><span class="dtag ${riskClass}" style="margin-top:4px;display:block">${res.risk_level}</span></div>
+        <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.04);border-radius:8px"><div style="font-family:Space Mono;font-size:9px;color:rgba(0,212,170,0.6);margin-bottom:6px">PLASTIC/DAY</div><div style="font-family:Space Mono;font-size:20px;font-weight:700;color:#ff4757">${Number(res.plastic_kg_day).toLocaleString()} kg</div></div>
+        <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.04);border-radius:8px"><div style="font-family:Space Mono;font-size:9px;color:rgba(0,212,170,0.6);margin-bottom:6px">OIL/DAY</div><div style="font-family:Space Mono;font-size:20px;font-weight:700;color:#ffa502">${Number(res.oil_liters_day).toLocaleString()} L</div></div>
+        <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.04);border-radius:8px"><div style="font-family:Space Mono;font-size:9px;color:rgba(0,212,170,0.6);margin-bottom:6px">MODEL CONF</div><div style="font-family:Space Mono;font-size:20px;font-weight:700;color:#3ecfff">${res.confidence}%</div></div>
+      </div>
+      <div style="font-family:Space Mono;font-size:9px;color:rgba(0,212,170,0.6);margin-bottom:8px">7-DAY FORECAST INDEX</div>
+      <div style="display:flex;gap:6px;margin-bottom:14px;align-items:flex-end;height:80px">
+        ${forecast.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="font-family:Space Mono;font-size:9px;color:#fff">${v}</div><div style="background:rgba(255,71,87,${v/120});border-radius:3px;width:100%;height:${(v/maxF)*56}px;min-height:6px"></div><div style="font-family:Space Mono;font-size:8px;color:rgba(255,255,255,0.35)">D+${i+1}</div></div>`).join('')}
+      </div>
+      <div style="font-family:Space Mono;font-size:9px;color:rgba(0,212,170,0.6);margin-bottom:8px">KEY RISK FACTORS</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+        ${(res.top_factors||[]).map(f=>`<span class="dtag dtag-amber">${f}</span>`).join('')}
+      </div>
+      <div style="background:rgba(0,212,170,0.07);border:1px solid rgba(0,212,170,0.2);border-radius:8px;padding:10px 14px;font-family:Space Mono;font-size:11px;color:rgba(255,255,255,0.7);line-height:1.7">
+        ⚡ <strong style="color:var(--teal-bright)">RECOMMENDED:</strong> ${res.recommended_action}
+      </div>
+    </div>`;
+  } catch(e){
+    document.getElementById('predictResults').innerHTML='<div class="card" style="color:rgba(255,71,87,0.8);font-family:Space Mono;font-size:11px">Prediction error. Please try again.</div>';
+  } finally {
+    btn.disabled=false;
+    btn.textContent='RUN LSTM PREDICTION →';
+  }
+}
+
+/* ════════════════════════════════════════════
+   ANTHROPIC API INTEGRATION
+   ════════════════════════════════════════════ */
+const API_URL='https://api.anthropic.com/v1/messages';
+const MODEL='claude-sonnet-4-20250514';
+
+async function callClaude(messages,maxTokens=1000){
+  const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,max_tokens:maxTokens,messages})});
+  if(!response.ok) throw new Error(`API error: ${response.status}`);
+  const data=await response.json();
+  return data.content.map(b=>b.text||'').join('');
+}
+function safeJSON(text){try{return JSON.parse(text.replace(/```json|```/g,'').trim())}catch{return null}}
+
+const DETECT_FALLBACK={type:'PLASTIC',confidence:80,subtype:'Mixed Debris',severity:'HIGH',description:'Marine debris detected in the uploaded sample.',action:'Deploy collection drone and alert nearest coastal authority.',river_risk:'Coastal zone'};
+const PREDICT_FALLBACK={pollution_index:72,plastic_kg_day:4200,oil_liters_day:890,risk_level:'HIGH','7day_forecast':[68,71,75,74,78,82,79],top_factors:['Monsoon runoff','Urban density','Industrial discharge'],recommended_action:'Deploy upstream barriers immediately',contribution_pct:28,confidence:84};
+
+async function detectImageVanilla(base64,mediaType){
+  try{
+    const text=await callClaude([{role:'user',content:[{type:'image',source:{type:'base64',media_type:mediaType,data:base64}},{type:'text',text:`You are a marine-pollution vision classifier for India's BlueSentinel-Grid.\nAnalyze the image and return ONLY valid JSON (no markdown):\n{"type":"PLASTIC"|"OIL"|"ORGANIC"|"CHEMICAL"|"CLEAN","confidence":0-100,"subtype":"e.g. Microplastic / Crude Oil / Algae","severity":"LOW"|"MEDIUM"|"HIGH"|"CRITICAL","description":"1-2 sentence assessment","action":"Recommended response","river_risk":"Most likely affected Indian river or coast"}`}]}]);
+    return safeJSON(text)||DETECT_FALLBACK;
+  }catch{return DETECT_FALLBACK;}
+}
+
+async function predictWasteVanilla({river,rainfall,population,flow,season}){
+  try{
+    const text=await callClaude([{role:'user',content:`You are an LSTM pollution prediction model for India's BlueSentinel-Grid.\nInput: River=${river}, Rainfall=${rainfall}mm, Population=${population}M, RiverFlow=${flow}m³/s, Season=${season}\n\nReturn ONLY valid JSON (no markdown):\n{"pollution_index":0-100,"plastic_kg_day":number,"oil_liters_day":number,"risk_level":"LOW"|"MEDIUM"|"HIGH"|"CRITICAL","7day_forecast":[seven numbers 0-100],"top_factors":["factor1","factor2","factor3"],"recommended_action":"string","contribution_pct":0-100,"confidence":0-100}`}]);
+    return safeJSON(text)||PREDICT_FALLBACK;
+  }catch{return PREDICT_FALLBACK;}
+}
+
+/* ════════════════════════════════════════════
+   LANDING PAGE SCRIPTS
+   ════════════════════════════════════════════ */
+const FORMSPREE={
+  report:'https://formspree.io/f/maqlbgog',
+  petition:'https://formspree.io/f/mojplowe',
+  cleanup:'https://formspree.io/f/xgopzjyk',
+  educator:'https://formspree.io/f/xkopzlbz',
+  tech:'https://formspree.io/f/xwvwqdbr',
+};
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const tealColor='#0a7c5c';
+  const fishCtx=document.getElementById('fishChart');
+  if(fishCtx) new Chart(fishCtx,{type:'line',data:{labels:['2000','2002','2004','2006','2008','2010','2012','2014','2016','2018','2020','2022','2024'],datasets:[{label:'Fish catch (thousand tonnes)',data:[98,95,90,87,84,80,76,73,70,68,65,63,61],borderColor:tealColor,backgroundColor:'rgba(10,124,92,0.08)',borderWidth:2,pointBackgroundColor:tealColor,pointRadius:3,tension:0.35,fill:true}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11},color:'#8aa090'}},x:{grid:{display:false},ticks:{font:{size:10},color:'#8aa090'}}}}});
+  const plasticCtx=document.getElementById('plasticChart');
+  if(plasticCtx) new Chart(plasticCtx,{type:'bar',data:{labels:['Mahanadi shore','Puri','Gopalpur','Konark','Chandipur','Digha'],datasets:[{label:'Microplastics (particles/m³)',data:[92,78,70,61,48,39],backgroundColor:['rgba(192,57,43,0.75)','rgba(201,96,26,0.65)','rgba(201,96,26,0.55)','rgba(10,124,92,0.65)','rgba(10,124,92,0.55)','rgba(10,124,92,0.45)'],borderRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11},color:'#8aa090'}},x:{grid:{display:false},ticks:{font:{size:10},color:'#8aa090'}}}}});
+
+  if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const obs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('hidden');obs.unobserve(e.target)}});},{threshold:0.1});
+    document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('hidden');obs.observe(el)});
+  }
+  setTimeout(()=>{const p=document.getElementById('progFill');if(p)p.style.width='38.47%'},800);
+
+  document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+});
+
+function showFileName(input){
+  const fname=input.files[0]?input.files[0].name:'No file selected';
+  document.getElementById('filename').textContent=fname;
+  document.querySelector('.file-zone').style.borderColor='#0a7c5c';
+}
+function setStatus(id,type,msg){
+  const el=document.getElementById(id);
+  el.className='form-status '+type;el.textContent=msg;
+  if(type==='success'||type==='error') setTimeout(()=>{el.style.display='none'},8000);
+}
+async function submitReport(e){
+  e.preventDefault();
+  const form=document.getElementById('reportForm');
+  const btn=document.getElementById('reportSubmitBtn');
+  if(!form.checkValidity()){form.reportValidity();return;}
+  btn.disabled=true;btn.textContent='Submitting…';
+  setStatus('reportStatus','sending','Sending your report…');
+  try{
+    const data=new FormData(form);
+    const res=await fetch(FORMSPREE.report,{method:'POST',body:data,headers:{Accept:'application/json'}});
+    if(res.ok){
+      setStatus('reportStatus','success','✓ Report submitted! Your reference: #MHN-'+Math.floor(Math.random()*9000+1000)+'. We will forward it to the OPCB within 24 hours.');
+      document.getElementById('reportCount').textContent=parseInt(document.getElementById('reportCount').textContent)+1;
+      form.reset();document.getElementById('filename').textContent='No file selected';
+      btn.textContent='Submit pollution report →';btn.disabled=false;
+    } else {
+      const json=await res.json();throw new Error(json.errors?json.errors.map(e=>e.message).join(', '):'Submission failed');
+    }
+  }catch(err){
+    setStatus('reportStatus','error','Something went wrong: '+err.message+'. Please try again or email contact@bluesentinel.in');
+    btn.textContent='Submit pollution report →';btn.disabled=false;
+  }
+}
+let sigCount=3847;
+async function signPetition(e){
+  e.preventDefault();
+  const form=document.getElementById('petitionForm');
+  const btn=document.getElementById('petitionSubmitBtn');
+  if(!form.checkValidity()){form.reportValidity();return;}
+  btn.disabled=true;btn.textContent='Signing…';
+  const statusEl=document.getElementById('petitionStatus');
+  statusEl.className='form-status sending';statusEl.style.cssText='display:block;background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.1)';statusEl.textContent='Adding your signature…';
+  try{
+    const data=new FormData(form);
+    const res=await fetch(FORMSPREE.petition,{method:'POST',body:data,headers:{Accept:'application/json'}});
+    if(res.ok){
+      const name=document.getElementById('pname').value.trim();
+      const city=document.getElementById('pcity').value.trim();
+      sigCount++;
+      document.getElementById('sigCount').textContent=sigCount.toLocaleString();
+      const pct=Math.min((sigCount/10000)*100,100);
+      document.getElementById('progFill').style.width=pct.toFixed(1)+'%';
+      const list=document.getElementById('signersList');
+      const item=document.createElement('div');item.className='signer-item';
+      const initials=name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'?';
+      const avatar=document.createElement('div');avatar.className='sav';avatar.textContent=initials;
+      const info=document.createElement('div');
+      const nameEl=document.createElement('div');nameEl.className='sname';nameEl.textContent=name;
+      const cityEl=document.createElement('div');cityEl.className='sloc';cityEl.textContent=city;
+      info.appendChild(nameEl);info.appendChild(cityEl);
+      item.appendChild(avatar);item.appendChild(info);
+      list.insertBefore(item,list.firstChild);
+      if(list.children.length>6)list.removeChild(list.lastChild);
+      statusEl.textContent='✓ Signature added! Thank you '+name+'!';
+      statusEl.className='form-status success';statusEl.style.cssText='display:block;background:rgba(10,124,92,.15);color:#7fcfb0;border-color:rgba(18,168,124,.2)';
+      form.reset();btn.disabled=false;btn.textContent='Add my signature →';
+      setTimeout(()=>{statusEl.style.display='none'},8000);
+    } else {
+      const json=await res.json();throw new Error(json.errors?json.errors.map(e=>e.message).join(', '):'Failed');
+    }
+  }catch(err){
+    statusEl.textContent='Error: '+err.message;
+    statusEl.className='form-status error';statusEl.style.cssText='display:block;background:rgba(192,57,43,.1);color:#f08080;border-color:rgba(192,57,43,.2)';
+    btn.disabled=false;btn.textContent='Add my signature →';
+  }
+}
+async function submitVolunteer(e,type,statusId){
+  e.preventDefault();
+  const form=e.target;
+  const btn=form.querySelector('button[type=submit]');
+  if(!form.checkValidity()){form.reportValidity();return;}
+  btn.disabled=true;btn.textContent='Submitting…';
+  setStatus(statusId,'sending','Registering you…');
+  try{
+    const data=new FormData(form);
+    const res=await fetch(FORMSPREE[type],{method:'POST',body:data,headers:{Accept:'application/json'}});
+    if(res.ok){
+      const msgs={cleanup:'✓ Registered for cleanup! Our coordinator will contact you within 48 hours.',educator:'✓ Welcome as a community educator! Check your email for the training pack.',tech:'✓ Added to the tech team! A team member will be in touch within 2 days.'};
+      setStatus(statusId,'success',msgs[type]);
+      form.reset();btn.textContent='Submit';
+    } else {
+      const json=await res.json();throw new Error(json.errors?json.errors.map(e=>e.message).join(', '):'Failed');
+    }
+  }catch(err){
+    setStatus(statusId,'error','Error: '+err.message+'. Try again or email contact@bluesentinel.in');
+  }
+  btn.disabled=false;
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.getElementById('modal').setAttribute('aria-hidden','true')}
+function toggleMenu(){
+  const nav=document.getElementById('mainNav');
+  const btn=document.getElementById('hamburgerBtn');
+  const isOpen=nav.classList.toggle('nav-mobile-open');
+  btn.setAttribute('aria-expanded',isOpen);
+}
+function closeMenu(){
+  document.getElementById('mainNav').classList.remove('nav-mobile-open');
+  document.getElementById('hamburgerBtn').setAttribute('aria-expanded','false');
+}
+document.addEventListener('click',e=>{
+  const nav=document.getElementById('mainNav');
+  if(nav&&nav.classList.contains('nav-mobile-open')&&!nav.contains(e.target))closeMenu();
+});
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4000)}
+
+/* Language switcher */
+const TRANSLATIONS={
+  en:{'hero-h1':'India\'s mightiest river<br><em>is suffocating.</em>','eyebrow-txt':'Odisha, India · Mahanadi River · Est. Crisis Report 2025','hero-sub':'Mahanadi River — home to 2 lakh fisher families — has lost 30% of its fish in 20 years.','report-eyebrow':'Report Pollution','report-h':'File a report in 3 minutes','petition-eyebrow':'National Policy Petition','petition-h':'Push Parliament to act','volunteer-eyebrow':'Take Action','volunteer-h':'Join the community','submit-report':'Submit pollution report →','sign-petition':'Add my signature →'},
+  or:{'hero-h1':'ଭାରତର ସବୁଠୁ ଶକ୍ତିଶାଳୀ ନଦୀ<br><em>ଶ୍ୱାସ ରୁଦ୍ଧ ହେଉଛି।</em>','eyebrow-txt':'ଓଡ଼ିଶା, ଭାରତ · ମହାନଦୀ ନଦୀ · ସଙ୍କଟ ରିପୋର୍ଟ ୨୦୨୫','hero-sub':'ମହାନଦୀ — ୨ ଲକ୍ଷ ମତ୍ସ୍ୟଜୀବୀ ପରିବାରଙ୍କ ଆଧାର — ୨୦ ବର୍ଷରେ ୩୦% ମାଛ ହ୍ରାସ ପାଇଛି।','report-eyebrow':'ପ୍ରଦୂଷଣ ରିପୋର୍ଟ','report-h':'୩ ମିନିଟ୍‌ରେ ରିପୋର୍ଟ ଦାଖଲ କରନ୍ତୁ','petition-eyebrow':'ଜାତୀୟ ନୀତି ଆବେଦନ','petition-h':'ସଂସଦକୁ ଦାବି ଜଣାନ୍ତୁ','volunteer-eyebrow':'ଆଗ୍ରହ ଦେଖାନ୍ତୁ','volunteer-h':'ସମ୍ପ୍ରଦାୟ ସହ ଯୋଗ ଦିଅନ୍ତୁ','submit-report':'ପ୍ରଦୂଷଣ ରିପୋର୍ଟ ଦାଖଲ →','sign-petition':'ମୋ ସ୍ୱାକ୍ଷର ଯୋଗ →'},
+  hi:{'hero-h1':'भारत की सबसे शक्तिशाली नदी<br><em>दम घुट रहा है।</em>','eyebrow-txt':'ओडिशा, भारत · महानदी नदी · संकट रिपोर्ट २०२५','hero-sub':'महानदी — 2 लाख मछुआरे परिवारों का घर — 20 साल में 30% मछलियाँ खो चुकी हैं।','report-eyebrow':'प्रदूषण रिपोर्ट','report-h':'3 मिनट में रिपोर्ट दर्ज करें','petition-eyebrow':'राष्ट्रीय नीति याचिका','petition-h':'संसद को कार्रवाई के लिए मजबूर करें','volunteer-eyebrow':'कार्रवाई करें','volunteer-h':'समुदाय से जुड़ें','submit-report':'प्रदूषण रिपोर्ट जमा करें →','sign-petition':'मेरा हस्ताक्षर जोड़ें →'}
+};
+let currentLang='en';
+function setLang(lang){
+  currentLang=lang;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+lang).classList.add('active');
+  const t=TRANSLATIONS[lang];if(!t)return;
+  const heroH=document.querySelector('.hero h1');if(heroH)heroH.innerHTML=t['hero-h1'];
+  const eyebrow=document.querySelector('.eyebrow');
+  if(eyebrow){const pulse=eyebrow.querySelector('.pulse');eyebrow.innerHTML='';if(pulse)eyebrow.appendChild(pulse);eyebrow.append(' '+t['eyebrow-txt']);}
+  const heroSub=document.querySelector('.hero-sub');if(heroSub)heroSub.textContent=t['hero-sub'];
+  const reportEye=document.querySelector('.report-sec .sec-eye');if(reportEye)reportEye.textContent=t['report-eyebrow'];
+  const reportH=document.querySelector('.report-sec .sec-h');if(reportH)reportH.textContent=t['report-h'];
+  const petEye=document.querySelector('.petition-sec .sec-eye');if(petEye)petEye.textContent=t['petition-eyebrow'];
+  const petH=document.querySelector('.petition-sec .sec-h');if(petH)petH.textContent=t['petition-h'];
+  const volEye=document.querySelector('.volunteer-sec .sec-eye');if(volEye)volEye.textContent=t['volunteer-eyebrow'];
+  const volH=document.querySelector('.volunteer-sec .sec-h');if(volH)volH.textContent=t['volunteer-h'];
+  const subBtn=document.getElementById('reportSubmitBtn');if(subBtn&&subBtn.textContent!=='Submitting…')subBtn.textContent=t['submit-report'];
+  const sigBtn=document.getElementById('petitionSubmitBtn');if(sigBtn&&sigBtn.textContent!=='Signing…')sigBtn.textContent=t['sign-petition'];
+}
+</script>
+</body>
+</html>

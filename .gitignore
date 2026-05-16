@@ -1,0 +1,21 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Environment (never commit API keys)
+.env
+.env.local
+.env.*.local
+
+# Node (if adding a proxy server later)
+node_modules/
+package-lock.json
